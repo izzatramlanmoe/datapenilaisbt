@@ -3,1214 +3,978 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BORANG MAKLUMAT PANEL PENILAI BUKU TEKS KPM</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <title>Borang Penilaian Panel Buku Teks</title>
     <style>
-        /* Animasi Latar Belakang (Light Mode - Soft Pastel) */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --text-color: #ffffff;
+            --accent-color: #00ffcc;
+            --accent-hover: #00e6b8;
+            --border-radius-main: 24px;
+            --border-radius-sm: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+        }
+
         @keyframes gradientBG {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
         }
-        
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background: linear-gradient(-45deg, #fce7f3, #e0e7ff, #e0f2fe, #fef08a);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
-            min-height: 100vh;
-            color: #1e293b; 
+
+        .glass-container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-main);
+            box-shadow: var(--glass-shadow);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
         }
 
-        /* Glassmorphism Panel Utama */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.4);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 0 30px 60px -12px rgba(30, 41, 59, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+        .glass-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            z-index: -1;
         }
 
-        /* Kotak Bahagian Dalaman */
-        .glass-box {
-            background: rgba(255, 255, 255, 0.5); 
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            border-radius: 1.25rem;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 10px 25px -5px rgba(30, 41, 59, 0.08);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .glass-box:hover {
-            background: rgba(255, 255, 255, 0.7);
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px -10px rgba(30, 41, 59, 0.12);
-            border-color: rgba(255, 255, 255, 1);
+        .header-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
         }
 
-        /* Ruangan Menaip & Dropdown */
+        .form-section {
+            margin-bottom: 35px;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            border-radius: var(--border-radius-main);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .section-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .section-header-row .section-title {
+            margin-bottom: 0;
+        }
+
+        .btn-refresh {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-refresh:hover {
+            background: rgba(255, 255, 255, 0.28);
+            border-color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+
+        .btn-refresh:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '▼';
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
         .glass-input {
             width: 100%;
-            padding: 0.875rem 1.25rem;
-            border-radius: 1rem;
-            background: rgba(255, 255, 255, 0.6);
-            border: 1.5px solid rgba(148, 163, 184, 0.3);
-            box-shadow: inset 0 2px 4px rgba(30, 41, 59, 0.05); 
-            color: #1e293b;
-            font-weight: 600;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .glass-input::placeholder {
-            color: #94a3b8;
-            font-weight: 500;
-        }
-        .glass-input:not(:disabled):focus {
+            padding: 12px 44px 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            color: #fff;
+            font-size: 16px;
             outline: none;
-            background: rgba(255, 255, 255, 0.95);
-            border-color: #6366f1; 
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15), inset 0 2px 4px rgba(30, 41, 59, 0.05);
-            transform: translateY(-2px);
+            transition: all 0.3s ease;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
         }
-        
-        select option, select optgroup {
-            background-color: #ffffff;
-            color: #1e293b;
-        }
-        
-        .form-label {
-            display: block;
-            font-size: 0.875rem;
-            font-weight: 700;
-            color: #334155; 
-            margin-bottom: 0.5rem;
-            letter-spacing: 0.025em;
-        }
-        .required-asterisk { color: #ef4444; margin-left: 0.25rem; font-weight: bold; }
 
-        /* Animasi Kemunculan */
-        .fade-up {
-            opacity: 0;
-            transform: translateY(30px);
-            animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        .glass-input:focus, .glass-input:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
         }
-        @keyframes slideUpFade {
+
+        .glass-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .glass-input option {
+            background-color: #2c3e50;
+            color: #fff;
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.78);
+            margin-top: 6px;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed rgba(255,255,255,0.2);
+        }
+        
+        .question-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .question-text {
+            font-size: 16px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .rating-container {
+            display: flex;
+            justify-content: space-between;
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 10px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .rating-option {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .rating-option input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .rating-circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+            font-size: 18px;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: rgba(255,255,255,0.7);
+        }
+
+        .rating-option:hover .rating-circle {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+            color: #fff;
+        }
+
+        .rating-option input:checked ~ .rating-circle {
+            background: var(--accent-color);
+            color: #000;
+            border-color: #fff;
+            box-shadow: 0 0 15px var(--accent-color);
+            transform: scale(1.15);
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            max-width: 400px;
+            margin: 5px auto 0;
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .footer-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .score-display {
+            font-size: 20px;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px 25px;
+            border-radius: var(--border-radius-main);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        #total-score {
+            color: var(--accent-color);
+            font-size: 28px;
+        }
+
+        .btn-submit {
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 204, 0.4);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-submit:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 204, 0.6);
+        }
+
+        /* Modal Popup Berjaya (Gaya Baharu) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-main);
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8) translateY(20px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            color: #fff;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
+        }
+
+        .modal-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+
+        .modal-text {
+            font-size: 15px;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .btn-close-modal {
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0, 255, 204, 0.4);
+        }
+
+        .btn-close-modal:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 204, 0.6);
+        }
+        
+        .error-modal {
+            display: none;
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid #e74c3c;
+            padding: 20px;
+            border-radius: var(--border-radius-sm);
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 600;
+            color: #fff;
+            animation: fadeIn 0.5s;
+        }
+
+        .loading-modal {
+            display: none;
+            background: rgba(52, 152, 219, 0.2);
+            border: 1px solid #3498db;
+            padding: 20px;
+            border-radius: var(--border-radius-sm);
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 600;
+            color: #fff;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .delay-100 { animation-delay: 100ms; }
-        .delay-200 { animation-delay: 200ms; }
-        .delay-300 { animation-delay: 300ms; }
-        .delay-400 { animation-delay: 400ms; }
-        .delay-500 { animation-delay: 500ms; }
-
-        /* Checkbox styling */
-        .glass-checkbox {
-            width: 1.25rem;
-            height: 1.25rem;
-            border-radius: 0.375rem;
-            border: 2px solid rgba(99, 102, 241, 0.4);
-            background-color: rgba(255, 255, 255, 0.8);
-            transition: all 0.2s;
-        }
-        .glass-checkbox:checked {
-            background-color: #6366f1;
-            border-color: #6366f1;
-        }
         
-        /* Kelas Ralat */
-        .input-error {
-            border-color: #ef4444 !important; 
-            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15), inset 0 2px 4px rgba(0,0,0,0.05) !important;
-            background-color: rgba(254, 226, 226, 0.6) !important;
-            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; box-shadow: 0 0 15px rgba(52, 152, 219, 0.5); }
+            100% { opacity: 0.7; }
         }
 
-        /* Kelas Berjaya Isi (Hijau Cair) */
-        .input-success {
-            background-color: rgba(220, 252, 231, 0.8) !important; 
-            border-color: #22c55e !important; 
-            color: #14532d !important; 
-            box-shadow: inset 0 2px 4px rgba(34, 197, 94, 0.05) !important;
-            transition: all 0.3s ease;
-        }
-        .input-success:not(:disabled):focus {
-            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2), inset 0 2px 4px rgba(30, 41, 59, 0.05) !important;
-        }
-
-        .box-error {
-            border-color: #ef4444 !important;
-            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2) !important;
-            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
-        }
-        
-        @keyframes shake {
-            10%, 90% { transform: translate3d(-1px, 0, 0); }
-            20%, 80% { transform: translate3d(2px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-            40%, 60% { transform: translate3d(4px, 0, 0); }
+        @media (max-width: 600px) {
+            .glass-container { padding: 20px; }
+            .rating-container, .scale-labels { max-width: 100%; }
+            .rating-circle { width: 35px; height: 35px; font-size: 16px; }
+            .footer-section { flex-direction: column; text-align: center; }
+            .btn-submit { width: 100%; }
         }
     </style>
 </head>
+<body>
 
-<body class="antialiased flex flex-col items-center py-10 px-4 sm:px-6 lg:px-8 overflow-x-hidden">
+    <div class="glass-container">
+        <h1 class="header-title">BORANG PENILAIAN PANEL BUKU TEKS</h1>
 
-    <div class="fixed top-20 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-[100px] opacity-60 pointer-events-none"></div>
-    <div class="fixed top-40 right-20 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-[100px] opacity-50 pointer-events-none"></div>
-    <div class="fixed -bottom-8 left-40 w-72 h-72 bg-cyan-300 rounded-full mix-blend-multiply filter blur-[100px] opacity-50 pointer-events-none"></div>
-
-    <main class="w-full max-w-4xl glass-panel rounded-[2rem] overflow-hidden fade-up relative z-10">
-        <div class="relative bg-gradient-to-br from-white/90 via-indigo-50/90 to-white/90 px-8 py-12 text-center backdrop-blur-md overflow-hidden rounded-t-[2rem] border-b border-white/50">
-            <h1 class="text-3xl md:text-4xl font-extrabold mb-3 tracking-tight relative z-10 drop-shadow-sm text-transparent bg-clip-text bg-gradient-to-r from-indigo-700 to-purple-700">BORANG MAKLUMAT PANEL PENILAI BUKU TEKS KPM</h1>
-            <p class="text-slate-600 text-sm md:text-base font-medium relative z-10">Sila lengkapkan semua maklumat di bawah. Pastikan ejaan tepat dan mengikut kad pengenalan.</p>
-        </div>
-
-        <form id="mainForm" class="px-6 md:px-10 py-10 space-y-10" novalidate>
-            
-            <!-- BAHAGIAN A -->
-            <div class="fade-up delay-100 space-y-6">
-                <div class="flex items-center gap-4 mb-6">
-                    <div class="h-8 w-2 bg-indigo-500 rounded-full shadow-[0_0_10px_rgba(99,102,241,0.4)]"></div>
-                    <h2 class="text-2xl font-extrabold text-slate-800 tracking-wide">Bahagian A: Maklumat Asas</h2>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 glass-box p-6">
-                    <div class="md:col-span-2">
-                        <label class="form-label">Nama Penyelaras Projek <span class="required-asterisk">*</span></label>
-                        <select name="penyelaras" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH --</option>
-                            <option value="PN. FAIZAH BINTI MANSOR">PN. FAIZAH BINTI MANSOR</option>
-                            <option value="TN. HJ. YUSRI AMIR BIN BAHASA">TN. HJ. YUSRI AMIR BIN BAHASA</option>
-                            <option value="CIK FATHIMAH BINTI HABIB RAHMAN">CIK FATHIMAH BINTI HABIB RAHMAN</option>
-                            <option value="EN. ZAHILAL BIN ZAHARI">EN. ZAHILAL BIN ZAHARI</option>
-                            <option value="PN. NORLIDA BINTI MOHD. YAACOB">PN. NORLIDA BINTI MOHD. YAACOB</option>
-                            <option value="DR. ANNATHURAI A/L KASINADAN (SJKT)">DR. ANNATHURAI A/L KASINADAN (SJKT)</option>
-                            <option value="EN. SYADID HABIBULLAH BIN SAMSUDIN">EN. SYADID HABIBULLAH BIN SAMSUDIN</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="form-label">Tahun <span class="required-asterisk">*</span></label>
-                        <input type="number" name="tahun" class="glass-input" placeholder="CTH: 2026" min="2020" max="2100" required>
-                    </div>
-                    
-                    <div>
-                        <label class="form-label">Penerbitan <span class="required-asterisk">*</span></label>
-                        <select name="penerbitan" id="penerbitanSelect" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH --</option>
-                            <option value="KP 2027 SEKOLAH RENDAH">KP 2027 SEKOLAH RENDAH</option>
-                            <option value="KP 2027 SEKOLAH MENENGAH">KP 2027 SEKOLAH MENENGAH</option>
-                            <option value="KP 2027 PENDIDIKAN KHAS">KP 2027 PENDIDIKAN KHAS</option>
-                            <option value="KP 2027 BRAILLE">KP 2027 BRAILLE</option>
-                        </select>
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label class="form-label">Mata Pelajaran <span class="required-asterisk">*</span></label>
-                        <p class="text-xs text-slate-500 mb-2">Sila buat pilihan Penerbitan di atas untuk menyenaraikan Mata Pelajaran berkaitan.</p>
-                        <select name="matapelajaran" id="mataPelajaranSelect" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH PENERBITAN DAHULU --</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="form-label">Jawatan Dalam Bengkel <span class="required-asterisk">*</span></label>
-                        <select name="jawatan_bengkel" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH --</option>
-                            <option value="PENGERUSI">PENGERUSI</option>
-                            <option value="AHLI JAWATANKUASA KANDUNGAN">AHLI JAWATANKUASA KANDUNGAN</option>
-                            <option value="AHLI JAWATANKUASA TEKNIKAL">AHLI JAWATANKUASA TEKNIKAL</option>
-                            <option value="AHLI JAWATANKUASA BAHASA">AHLI JAWATANKUASA BAHASA</option>
-                        </select>
-                    </div>
-
-                    <div class="md:col-span-2 pt-2">
-                        <label class="form-label">Tempat Bengkel <span class="required-asterisk">*</span></label>
-                        <select name="tempat_bengkel" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH --</option>
-                            <option value="VIVATEL HOTEL KUALA LUMPUR">VIVATEL HOTEL KUALA LUMPUR</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- 1. GAMBAR TERKINI -->
-                <div class="glass-box p-6 border-l-4 border-indigo-500 relative transition-all" id="sec-gambar">
-                    <div class="input-container">
-                        <label class="form-label text-indigo-700 text-lg">Gambar Terkini <span class="required-asterisk">*</span></label>
-                        <p class="text-sm text-slate-600 mb-4 font-medium">Sila muat naik GAMBAR BERUKURAN PASSPORT (PARAS BAHU) terkini anda atau ambil gambar menggunakan kamera.</p>
-                        
-                        <!-- Pilihan Mod -->
-                        <div class="flex gap-4 mb-5">
-                            <button type="button" id="btnModeUpload" class="flex-1 py-2 px-4 bg-indigo-600 text-white font-bold rounded-xl shadow-md hover:bg-indigo-500 transition-colors border-2 border-indigo-600">Muat Naik Fail</button>
-                            <button type="button" id="btnModeKamera" class="flex-1 py-2 px-4 bg-white text-indigo-600 font-bold rounded-xl shadow-md hover:bg-indigo-50 transition-colors border-2 border-indigo-600">Kamera Live</button>
-                        </div>
-
-                        <!-- Ruangan Muat Naik (Upload) -->
-                        <div id="areaUpload" class="block relative group transition-all">
-                            <input type="file" id="gambar" name="gambar" accept=".jpg,.jpeg,.png" class="block w-full text-sm text-slate-600 file:mr-4 file:py-3 file:px-6 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 hover:file:shadow-[0_0_15px_rgba(79,70,229,0.3)] file:transition-all cursor-pointer bg-white/60 rounded-xl p-2 border border-slate-300/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-                            <p class="text-xs text-slate-500 mt-2 ml-1">Format PNG atau JPEG SAHAJA. Saiz TIDAK MELEBIHI 250KB.</p>
-                        </div>
-
-                        <!-- Ruangan Kamera (Live) -->
-                        <div id="areaKamera" class="hidden flex-col items-center gap-4 transition-all">
-                            <div class="relative w-full max-w-sm aspect-[3/4] bg-slate-200 rounded-xl overflow-hidden shadow-inner border border-slate-300 flex items-center justify-center">
-                                <span id="kameraLoading" class="absolute text-slate-500 font-bold hidden">Memuatkan kamera...</span>
-                                <video id="kameraVideo" class="w-full h-full object-cover" autoplay playsinline></video>
-                                <canvas id="kameraCanvas" class="hidden w-full h-full object-cover"></canvas>
-                                <img id="kameraPreview" class="hidden w-full h-full object-cover" />
-                            </div>
-                            <div class="flex gap-3 w-full max-w-sm">
-                                <button type="button" id="btnTangkap" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md">TANGKAP</button>
-                                <button type="button" id="btnSemula" class="hidden flex-1 bg-amber-500 hover:bg-amber-400 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md">AMBIL SEMULA</button>
-                                <button type="button" id="btnSahkanGambar" class="hidden flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md">MUAT NAIK</button>
-                            </div>
-                        </div>
-
-                        <div id="fileError" class="text-red-600 text-sm mt-3 hidden font-bold bg-red-100 p-2 rounded-lg border border-red-200">
-                            <span></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 glass-box p-6">
-                    <div>
-                        <label class="form-label">Gelaran <span class="required-asterisk">*</span></label>
-                        <select name="gelaran" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH --</option>
-                            <option value="PROF.">PROF.</option>
-                            <option value="DR.">DR.</option>
-                            <option value="ENCIK">ENCIK</option>
-                            <option value="PUAN">PUAN</option>
-                            <option value="CIK">CIK</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="form-label">Nama <span class="required-asterisk">*</span></label>
-                        <input type="text" name="nama" class="glass-input auto-uppercase" placeholder="CONTOH: ALI BIN ABU" required>
-                    </div>
-                    <div>
-                        <label class="form-label">No. Kad Pengenalan <span class="required-asterisk">*</span></label>
-                        <input type="text" name="ic" class="glass-input" placeholder="CTH: 800101-12-3456" maxlength="14" pattern="\d{6}-\d{2}-\d{4}" required>
-                    </div>
-                    <div>
-                        <label class="form-label">No. Gaji / No. Staf (Bagi Pensyarah) <span class="required-asterisk">*</span></label>
-                        <input type="text" name="no_gaji" class="glass-input auto-uppercase" placeholder="CTH: 20251343" required>
-                    </div>
-                    <div>
-                        <label class="form-label">Jantina <span class="required-asterisk">*</span></label>
-                        <select name="jantina" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH --</option>
-                            <option value="LELAKI">LELAKI</option>
-                            <option value="PEREMPUAN">PEREMPUAN</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- 2. KOTAK NO TEL BIMBIT DAN EMAIL -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 glass-box p-6" id="sec-kenalan">
-                    <div class="input-container w-full">
-                        <label class="form-label">Telefon Pejabat <span class="required-asterisk">*</span></label>
-                        <input type="text" name="tel_pej" class="glass-input auto-uppercase" placeholder="CTH: 03-23456789" pattern="[\d\-]+" required>
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">Telefon Bimbit <span class="required-asterisk">*</span></label>
-                        <input type="text" name="tel_bimbit" class="glass-input auto-uppercase" placeholder="CTH: 012-3456789" pattern="[\d\-]+" required>
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">E-mel Tempat Bertugas <span class="required-asterisk">*</span></label>
-                        <input type="email" name="emel_pejabat" class="glass-input auto-lowercase" placeholder="ali@moe.gov.my" required>
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">E-mel Peribadi <span class="required-asterisk">*</span></label>
-                        <input type="email" name="emel_peribadi" class="glass-input auto-lowercase" placeholder="ali@gmail.com" required>
-                    </div>
-                </div>
-
-                <!-- 3. JAWATAN SKIM DAN GRED -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 glass-box p-6" id="sec-jawatan">
-                    <div class="input-container w-full">
-                        <label class="form-label">Jawatan <span class="required-asterisk">*</span></label>
-                        <select name="jawatan" id="jawatanSelect" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH --</option>
-                            <option value="PEGAWAI PERKHIDMATAN PENDIDIKAN (PPP)">PEGAWAI PERKHIDMATAN PENDIDIKAN (PPP)</option>
-                            <option value="PENSYARAH">PENSYARAH</option>
-                            <option value="LAIN-LAIN">LAIN-LAIN</option>
-                        </select>
-                    </div>
-                    
-                    <div id="lainLainJawatanContainer" class="hidden transform transition-all input-container w-full">
-                        <label class="form-label">Sekiranya lain-lain sila nyatakan <span class="required-asterisk">*</span></label>
-                        <input type="text" name="jawatan_lain" id="jawatanLainInput" class="glass-input auto-uppercase" placeholder="NYATAKAN JAWATAN">
-                    </div>
-
-                    <div class="input-container w-full">
-                        <label class="form-label">Skim Jawatan <span class="required-asterisk">*</span></label>
-                        <select name="skim_jawatan" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH --</option>
-                            <option value="DG">DG</option>
-                            <option value="DH">DH</option>
-                            <option value="DM">DM</option>
-                            <option value="DS">DS</option>
-                            <option value="LAIN-LAIN">LAIN-LAIN</option>
-                        </select>
-                    </div>
-
-                    <div class="input-container w-full">
-                        <label class="form-label">Gred Jawatan <span class="required-asterisk">*</span></label>
-                        <select name="gred_jawatan" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH --</option>
-                            <option value="29">29</option>
-                            <option value="41">41</option>
-                            <option value="44">44</option>
-                            <option value="48">48</option>
-                            <option value="52">52</option>
-                            <option value="54">54</option>
-                            <option value="JUSA C">JUSA C</option>
-                            <option value="LAIN-LAIN">LAIN-LAIN</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- 4. ALAMAT RUMAH -->
-                <div class="glass-box p-6 space-y-5" id="sec-alamat">
-                    <h3 class="font-extrabold text-indigo-700 text-lg border-b border-indigo-200 pb-4">Alamat Rumah</h3>
-                    
-                    <div class="input-container grid grid-cols-1 gap-5 w-full">
-                        <div>
-                            <label class="form-label">Baris 1 <span class="required-asterisk">*</span></label>
-                            <input type="text" name="alamat1" class="glass-input auto-uppercase" placeholder="NO. RUMAH, JALAN..." required>
-                        </div>
-                        <div>
-                            <label class="form-label">Baris 2</label>
-                            <input type="text" name="alamat2" class="glass-input auto-uppercase" placeholder="KAMPUNG / TAMAN">
-                        </div>
-                    </div>
-                    <div class="input-container grid grid-cols-1 md:grid-cols-3 gap-5 w-full">
-                        <div>
-                            <label class="form-label">Poskod <span class="required-asterisk">*</span></label>
-                            <input type="text" name="poskod" class="glass-input auto-uppercase" placeholder="43000" required>
-                        </div>
-                        <div>
-                            <label class="form-label">Daerah <span class="required-asterisk">*</span></label>
-                            <input type="text" name="daerah" class="glass-input auto-uppercase" placeholder="KAJANG" required>
-                        </div>
-                        <div>
-                            <label class="form-label">Negeri <span class="required-asterisk">*</span></label>
-                            <select name="negeri" class="glass-input auto-uppercase cursor-pointer" required>
-                                <option value="">-- SILA PILIH --</option>
-                                <option value="JOHOR">JOHOR</option>
-                                <option value="KEDAH">KEDAH</option>
-                                <option value="KELANTAN">KELANTAN</option>
-                                <option value="MELAKA">MELAKA</option>
-                                <option value="NEGERI SEMBILAN">NEGERI SEMBILAN</option>
-                                <option value="PAHANG">PAHANG</option>
-                                <option value="PERAK">PERAK</option>
-                                <option value="PERLIS">PERLIS</option>
-                                <option value="PULAU PINANG">PULAU PINANG</option>
-                                <option value="SABAH">SABAH</option>
-                                <option value="SARAWAK">SARAWAK</option>
-                                <option value="SELANGOR">SELANGOR</option>
-                                <option value="TERENGGANU">TERENGGANU</option>
-                                <option value="W.P. KUALA LUMPUR">W.P. KUALA LUMPUR</option>
-                                <option value="W.P. LABUAN">W.P. LABUAN</option>
-                                <option value="W.P. PUTRAJAYA">W.P. PUTRAJAYA</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BAHAGIAN B -->
-            <div class="fade-up delay-200 space-y-6">
-                <div class="flex items-center gap-4 mb-6">
-                    <div class="h-8 w-2 bg-pink-500 rounded-full shadow-[0_0_10px_rgba(236,72,153,0.4)]"></div>
-                    <h2 class="text-2xl font-extrabold text-slate-800 tracking-wide">Bahagian B: Maklumat Waris</h2>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 glass-box p-6" id="sec-waris">
-                    <div class="md:col-span-2 input-container w-full">
-                        <label class="form-label">Nama <span class="required-asterisk">*</span></label>
-                        <input type="text" name="nama_waris" class="glass-input auto-uppercase" placeholder="NAMA WARIS" required>
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">Hubungan Dengan Waris <span class="required-asterisk">*</span></label>
-                        <select name="hubungan_waris" class="glass-input auto-uppercase cursor-pointer" required>
-                            <option value="">-- SILA PILIH --</option>
-                            <option value="SUAMI">SUAMI</option>
-                            <option value="ISTERI">ISTERI</option>
-                            <option value="BAPA">BAPA</option>
-                            <option value="IBU">IBU</option>
-                            <option value="ANAK">ANAK</option>
-                            <option value="ADIK BERADIK">ADIK BERADIK</option>
-                            <option value="LAIN-LAIN">LAIN-LAIN</option>
-                        </select>
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">Telefon Bimbit Waris <span class="required-asterisk">*</span></label>
-                        <input type="text" name="tel_bimbit_waris" class="glass-input auto-uppercase" placeholder="CTH: 012-3456789" pattern="[\d\-]+" required>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BAHAGIAN C -->
-            <div class="fade-up delay-300 space-y-6">
-                <div class="flex items-center gap-4 mb-6">
-                    <div class="h-8 w-2 bg-blue-500 rounded-full shadow-[0_0_10px_rgba(59,130,246,0.4)]"></div>
-                    <div>
-                        <h2 class="text-2xl font-extrabold text-slate-800 tracking-wide">Bahagian C: Kelulusan Akademik/ Ikhtisas</h2>
-                        <p class="text-sm text-slate-500 mt-1 font-medium">Semua maklumat di bahagian ini adalah TIDAK WAJIB diisi.</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 glass-box p-6" id="sec-akademik">
-                    <div class="md:col-span-2 input-container w-full">
-                        <label class="form-label">Sijil Ikhtisas</label>
-                        <input type="text" name="sijil_ikhtisas" class="glass-input auto-uppercase" placeholder="NYATAKAN SIJIL IKHTISAS">
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">Opsyen Major</label>
-                        <input type="text" name="opsyen_major_1" class="glass-input auto-uppercase" placeholder="NYATAKAN MAJOR">
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">Opsyen Minor</label>
-                        <input type="text" name="opsyen_minor_1" class="glass-input auto-uppercase" placeholder="NYATAKAN MINOR">
-                    </div>
-
-                    <div class="md:col-span-2 mt-4 input-container w-full">
-                        <label class="form-label border-t border-slate-200 pt-4">Diploma</label>
-                        <input type="text" name="diploma" class="glass-input auto-uppercase" placeholder="NYATAKAN DIPLOMA">
-                    </div>
-                    
-                    <div class="md:col-span-2 mt-2 input-container w-full">
-                        <label class="form-label">Sarjana Muda</label>
-                        <input type="text" name="sarjana_muda" class="glass-input auto-uppercase" placeholder="NYATAKAN SARJANA MUDA">
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">Opsyen Major</label>
-                        <input type="text" name="opsyen_major_2" class="glass-input auto-uppercase">
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">Opsyen Minor</label>
-                        <input type="text" name="opsyen_minor_2" class="glass-input auto-uppercase">
-                    </div>
-                    <div class="mt-4 input-container w-full">
-                        <label class="form-label border-t border-slate-200 pt-4">Sarjana</label>
-                        <input type="text" name="sarjana" class="glass-input auto-uppercase">
-                    </div>
-                    <div class="mt-4 input-container w-full">
-                        <label class="form-label border-t border-slate-200 pt-4">Kedoktoran</label>
-                        <input type="text" name="kedoktoran" class="glass-input auto-uppercase">
-                    </div>
-                </div>
-            </div>
-
-            <!-- BAHAGIAN D -->
-            <div class="fade-up delay-400 space-y-6">
-                <div class="flex items-center gap-4 mb-6">
-                    <div class="h-8 w-2 bg-emerald-500 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.4)]"></div>
-                    <div>
-                        <h2 class="text-2xl font-extrabold text-slate-800 tracking-wide">Bahagian D: Pengalaman Mengajar</h2>
-                        <p class="text-sm text-slate-500 mt-1 font-medium">Sila nyatakan mata pelajaran yang diajar dan tempoh mengajar.</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 glass-box p-6" id="sec-pengalaman">
-                    <div class="input-container w-full">
-                        <label class="form-label">Mata Pelajaran 1 <span class="required-asterisk">*</span></label>
-                        <input type="text" name="mata_pelajaran_1" class="glass-input auto-uppercase" required>
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">Tempoh Mengajar (Tahun) <span class="required-asterisk">*</span></label>
-                        <input type="number" name="tempoh_mengajar_1" class="glass-input" min="0" required>
-                    </div>
-
-                    <div class="input-container w-full">
-                        <label class="form-label">Mata Pelajaran 2 <span class="required-asterisk">*</span></label>
-                        <input type="text" name="mata_pelajaran_2" class="glass-input auto-uppercase" required>
-                    </div>
-                    <div class="input-container w-full">
-                        <label class="form-label">Tempoh Mengajar Mata Pelajaran 2 (Tahun) <span class="required-asterisk">*</span></label>
-                        <input type="number" name="tempoh_mengajar_2" class="glass-input" min="0" required>
-                    </div>
-
-                    <div class="pt-4 border-t border-slate-200 input-container w-full">
-                        <label class="form-label">Mata Pelajaran 3</label>
-                        <p class="text-xs text-slate-500 mb-2">(Tidak Wajib)</p>
-                        <input type="text" name="mata_pelajaran_3" class="glass-input auto-uppercase">
-                    </div>
-                    <div class="pt-4 border-t border-slate-200 input-container w-full">
-                        <label class="form-label">Tempoh Mengajar Mata Pelajaran 3 (Tahun)</label>
-                        <input type="number" name="tempoh_mengajar_3" class="glass-input" min="0">
-                    </div>
-                </div>
-            </div>
-
-            <!-- BAHAGIAN E -->
-            <div class="fade-up delay-500 space-y-6">
-                <div class="flex items-center gap-4 mb-6">
-                    <div class="h-8 w-2 bg-yellow-400 rounded-full shadow-[0_0_10px_rgba(250,204,21,0.4)]"></div>
-                    <h2 class="text-2xl font-extrabold text-slate-800 tracking-wide">Bahagian E: Pengiktirafan</h2>
-                </div>
-
-                <div id="sec-pengiktirafan" class="glass-box p-6 transition-all duration-300">
-                    <label class="form-label mb-4 text-lg text-slate-700 border-b border-yellow-200 pb-4">Pengiktirafan <span class="required-asterisk">*</span></label>
-                    <div class="input-container">
-                        <p class="text-sm text-slate-500 mb-6 font-medium">Sila pilih: (Boleh lebih daripada satu pilihan)</p>
-                        
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                            <label class="flex items-center space-x-3 cursor-pointer group hover:bg-slate-100/50 p-2 rounded-xl transition-colors">
-                                <input type="checkbox" name="pengiktirafan" value="Guru Cemerlang" class="glass-checkbox cursor-pointer appearance-none req-pengiktirafan">
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600">Guru Cemerlang</span>
-                            </label>
-                            <label class="flex items-center space-x-3 cursor-pointer group hover:bg-slate-100/50 p-2 rounded-xl transition-colors">
-                                <input type="checkbox" name="pengiktirafan" value="Pensyarah Cemerlang" class="glass-checkbox cursor-pointer appearance-none req-pengiktirafan">
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600">Pensyarah Cemerlang</span>
-                            </label>
-                            <label class="flex items-center space-x-3 cursor-pointer group hover:bg-slate-100/50 p-2 rounded-xl transition-colors">
-                                <input type="checkbox" name="pengiktirafan" value="Guru Inovasi" class="glass-checkbox cursor-pointer appearance-none req-pengiktirafan">
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600">Guru Inovasi</span>
-                            </label>
-                            <label class="flex items-center space-x-3 cursor-pointer group hover:bg-slate-100/50 p-2 rounded-xl transition-colors">
-                                <input type="checkbox" name="pengiktirafan" value="Guru Media" class="glass-checkbox cursor-pointer appearance-none req-pengiktirafan">
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600">Guru Media</span>
-                            </label>
-                            <label class="flex items-center space-x-3 cursor-pointer group hover:bg-slate-100/50 p-2 rounded-xl transition-colors">
-                                <input type="checkbox" name="pengiktirafan" value="Guru Data" class="glass-checkbox cursor-pointer appearance-none req-pengiktirafan">
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600">Guru Data</span>
-                            </label>
-                            <label class="flex items-center space-x-3 cursor-pointer group hover:bg-slate-100/50 p-2 rounded-xl transition-colors">
-                                <input type="checkbox" name="pengiktirafan" value="Guru Penyelaras Bestari/ICT" class="glass-checkbox cursor-pointer appearance-none req-pengiktirafan">
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600">Guru Penyelaras Bestari/ICT</span>
-                            </label>
-                            <label class="flex items-center space-x-3 cursor-pointer group hover:bg-slate-100/50 p-2 rounded-xl transition-colors">
-                                <input type="checkbox" name="pengiktirafan" value="Jurulatih Utama Daerah" class="glass-checkbox cursor-pointer appearance-none req-pengiktirafan">
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600">Jurulatih Utama Daerah</span>
-                            </label>
-                            <label class="flex items-center space-x-3 cursor-pointer group hover:bg-slate-100/50 p-2 rounded-xl transition-colors">
-                                <input type="checkbox" name="pengiktirafan" value="Jurulatih Utama Negeri" class="glass-checkbox cursor-pointer appearance-none req-pengiktirafan">
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600">Jurulatih Utama Negeri</span>
-                            </label>
-                            <label class="flex items-center space-x-3 cursor-pointer group hover:bg-slate-100/50 p-2 rounded-xl transition-colors">
-                                <input type="checkbox" name="pengiktirafan" value="Jurulatih Utama Kebangsaan" class="glass-checkbox cursor-pointer appearance-none req-pengiktirafan">
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600">Jurulatih Utama Kebangsaan</span>
-                            </label>
-                            <label class="flex items-center space-x-3 cursor-pointer group hover:bg-slate-100/50 p-2 rounded-xl transition-colors lg:col-span-3">
-                                <input type="checkbox" name="pengiktirafan" value="Lain-lain" id="chkLainPengiktirafan" class="glass-checkbox cursor-pointer appearance-none req-pengiktirafan">
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600">Lain-lain (NYATAKAN)</span>
-                            </label>
-                        </div>
-
-                        <div id="lainLainPengiktirafanContainer" class="hidden mt-6 pt-6 border-t border-slate-200 transform transition-all">
-                            <label class="form-label">Sila nyatakan pengiktirafan lain <span class="required-asterisk">*</span></label>
-                            <input type="text" name="pengiktirafan_lain" id="pengiktirafanLainInput" class="glass-input auto-uppercase" placeholder="NYATAKAN DI SINI">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BAHAGIAN F -->
-            <div class="fade-up delay-500 space-y-6">
-                <div class="flex items-center gap-4 mb-6">
-                    <div class="h-8 w-2 bg-cyan-500 rounded-full shadow-[0_0_10px_rgba(6,182,212,0.4)]"></div>
-                    <div>
-                        <h2 class="text-2xl font-extrabold text-slate-800 tracking-wide">Bahagian F: Sumbangan / Pelibatan Di Kementerian Pendidikan</h2>
-                        <p class="text-sm text-slate-500 mt-1 font-medium leading-relaxed">Pelibatan dalam program akademik di sekolah/ universiti peringkat daerah, negeri, kebangsaan dan antarabangsa dalam tempoh 5 tahun terkini.<br><span class="italic font-normal text-indigo-600">Cth: PEMENANG ANUGERAH EMAS PERTANDINGAN INOVASI PERINGKAT UNIVERSITI TAHUN 2024 - PROJEK BAHAN BANTU MENGAJAR PENDIDIKAN KHAS</span></p>
-                    </div>
-                </div>
-
-                <div class="space-y-4" id="sec-sumbangan">
-                    <div class="input-container grid grid-cols-1 md:grid-cols-4 gap-4 glass-box p-5 w-full">
-                        <div class="md:col-span-3">
-                            <label class="form-label">Sumbangan/Pelibatan 1 <span class="required-asterisk">*</span></label>
-                            <input type="text" name="sumbangan_1" class="glass-input auto-uppercase" required>
-                        </div>
-                        <div class="md:col-span-1">
-                            <label class="form-label">Tahun (Cth: 2026) <span class="required-asterisk">*</span></label>
-                            <input type="number" name="tahun_sumbangan_1" class="glass-input" min="2000" max="2100" required>
-                        </div>
-                    </div>
-                    <div class="input-container grid grid-cols-1 md:grid-cols-4 gap-4 glass-box p-5 w-full">
-                        <div class="md:col-span-3">
-                            <label class="form-label">Sumbangan/Pelibatan 2 <span class="required-asterisk">*</span></label>
-                            <input type="text" name="sumbangan_2" class="glass-input auto-uppercase" required>
-                        </div>
-                        <div class="md:col-span-1">
-                            <label class="form-label">Tahun <span class="required-asterisk">*</span></label>
-                            <input type="number" name="tahun_sumbangan_2" class="glass-input" min="2000" max="2100" required>
-                        </div>
-                    </div>
-                    <div class="input-container grid grid-cols-1 md:grid-cols-4 gap-4 glass-box p-5 w-full">
-                        <div class="md:col-span-3">
-                            <label class="form-label">Sumbangan/Pelibatan 3 <span class="required-asterisk">*</span></label>
-                            <input type="text" name="sumbangan_3" class="glass-input auto-uppercase" required>
-                        </div>
-                        <div class="md:col-span-1">
-                            <label class="form-label">Tahun <span class="required-asterisk">*</span></label>
-                            <input type="number" name="tahun_sumbangan_3" class="glass-input" min="2000" max="2100" required>
-                        </div>
-                    </div>
-                    <div class="input-container grid grid-cols-1 md:grid-cols-4 gap-4 glass-box p-5 w-full">
-                        <div class="md:col-span-3">
-                            <label class="form-label">Sumbangan/Pelibatan 4 <span class="required-asterisk">*</span></label>
-                            <input type="text" name="sumbangan_4" class="glass-input auto-uppercase" required>
-                        </div>
-                        <div class="md:col-span-1">
-                            <label class="form-label">Tahun <span class="required-asterisk">*</span></label>
-                            <input type="number" name="tahun_sumbangan_4" class="glass-input" min="2000" max="2100" required>
-                        </div>
-                    </div>
-                    <div class="input-container grid grid-cols-1 md:grid-cols-4 gap-4 glass-box p-5 w-full">
-                        <div class="md:col-span-3">
-                            <label class="form-label">Sumbangan/Pelibatan 5 <span class="required-asterisk">*</span></label>
-                            <input type="text" name="sumbangan_5" class="glass-input auto-uppercase" required>
-                        </div>
-                        <div class="md:col-span-1">
-                            <label class="form-label">Tahun <span class="required-asterisk">*</span></label>
-                            <input type="number" name="tahun_sumbangan_5" class="glass-input" min="2000" max="2100" required>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="fade-up delay-500 space-y-8">
-                <!-- BAHAGIAN G -->
-                <div>
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="h-8 w-2 bg-orange-400 rounded-full shadow-[0_0_10px_rgba(251,146,60,0.4)]"></div>
-                        <h2 class="text-2xl font-extrabold text-slate-800 tracking-wide">Bahagian G: Pelibatan</h2>
-                    </div>
-                    <div class="glass-box p-6 border-l-4 border-orange-500">
-                        <label class="form-label mb-3 text-base text-slate-800">Panel pernah menghadiri Bengkel Kerja Penyediaan Bakal Penilai yang dianjurkan oleh BBT/BSTP, KPM <span class="required-asterisk">*</span></label>
-                        <select id="bengkelSelect" name="hadir_bengkel" class="glass-input cursor-pointer" required>
-                            <option value="">-- SILA PILIH SATU JAWAPAN --</option>
-                            <option value="YA">YA</option>
-                            <option value="TIDAK">TIDAK</option>
-                        </select>
-                        
-                        <div id="bengkelTahunContainer" class="hidden mt-5 pt-5 border-t border-slate-200">
-                            <label class="form-label text-slate-700">Jika YA, sila nyatakan TAHUN penyertaan (Tidak Wajib):</label>
-                            <input type="number" name="tahun_bengkel" class="glass-input" placeholder="CTH: 2025" min="2000" max="2100">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- BAHAGIAN H -->
-                <div>
-                    <div class="flex items-center gap-4 mb-6">
-                        <div class="h-8 w-2 bg-teal-400 rounded-full shadow-[0_0_10px_rgba(45,212,191,0.4)]"></div>
-                        <h2 class="text-2xl font-extrabold text-slate-800 tracking-wide">Bahagian H: Pengesahan</h2>
-                    </div>
-                    <div class="glass-box p-6 border-l-4 border-teal-500">
-                        <label class="form-label mb-3 text-base text-slate-800">Panel pernah terlibat dengan PENULISAN buku teks KPM/ buku rujukan (Tahun Semasa). <span class="required-asterisk">*</span></label>
-                        <select id="penulisanSelect" name="penulisan_buku" class="glass-input cursor-pointer" required>
-                            <option value="">-- SILA PILIH SATU JAWAPAN --</option>
-                            <option value="YA">YA</option>
-                            <option value="TIDAK">TIDAK</option>
-                        </select>
-                        
-                        <div id="penulisanJudulContainer" class="hidden mt-5 pt-5 border-t border-slate-200">
-                            <label class="form-label text-slate-700">Jika YA, sila nyatakan JUDUL BUKU dan PENERBIT yang terlibat (Tidak Wajib):</label>
-                            <input type="text" name="judul_buku" class="glass-input auto-uppercase" placeholder="CTH: BUKU TEKS SEJARAH TINGKATAN 2 - DBP">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BAHAGIAN I -->
-            <div class="fade-up delay-500 space-y-8 mt-10">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 bg-white/50 backdrop-blur-md p-6 rounded-2xl border border-white/80 shadow-sm">
-                    <div class="flex items-center gap-4">
-                        <div class="h-12 w-3 bg-gradient-to-b from-rose-400 to-rose-600 rounded-full shadow-[0_0_12px_rgba(225,29,72,0.4)]"></div>
-                        <div>
-                            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-wide drop-shadow-sm">Bahagian I: Pengalaman Menyemak</h2>
-                            <p class="text-sm text-slate-600 mt-1 font-medium">Buku Teks Keluaran Penerbitan (KP) 2027</p>
-                        </div>
-                    </div>
-                    <div class="inline-flex items-center justify-center px-4 py-2 bg-rose-50 text-rose-700 text-sm font-extrabold rounded-xl border border-rose-200 shadow-inner tracking-wider">
-                        TAHUN SEMASA SAHAJA
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-                    <!-- PMS 1 / FB -->
-                    <div class="relative glass-box p-8 flex flex-col justify-start items-center text-center group overflow-hidden transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_-10px_rgba(225,29,72,0.15)] hover:border-rose-300 hover:bg-white/80">
-                        <label class="form-label text-rose-700 text-xl font-black uppercase tracking-widest z-10 mb-2">PMS 1/FB</label>
-                        <div class="h-1 w-10 rounded-full bg-rose-200 mb-6 z-10 group-hover:w-20 transition-all duration-300"></div>
-                        <select name="pms_1" class="glass-input cursor-pointer text-center w-full z-10 font-bold text-slate-700 group-hover:border-rose-400 focus:ring-rose-500 transition-all">
-                            <option value="">-- TIADA / SILA PILIH --</option>
-                            <option value="2026 TAHUN 1/TINGKATAN 1">2026 TAHUN 1/TINGKATAN 1</option>
-                            <option value="2027 TAHUN 2/TINGKATAN 2">2027 TAHUN 2/TINGKATAN 2</option>
-                            <option value="2028 TAHUN 3/TINGKATAN 3">2028 TAHUN 3/TINGKATAN 3</option>
-                            <option value="2029 TAHUN 4/TINGKATAN 4">2029 TAHUN 4/TINGKATAN 4</option>
-                            <option value="2030 TAHUN 5/TINGKATAN 5">2030 TAHUN 5/TINGKATAN 5</option>
-                            <option value="2031 TAHUN 6">2031 TAHUN 6</option>
-                        </select>
-                    </div>
-                    
-                    <!-- PMS 2 / FB -->
-                    <div class="relative glass-box p-8 flex flex-col justify-start items-center text-center group overflow-hidden transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_-10px_rgba(139,92,246,0.15)] hover:border-purple-300 hover:bg-white/80">
-                        <label class="form-label text-purple-700 text-xl font-black uppercase tracking-widest z-10 mb-2">PMS 2/FB</label>
-                        <div class="h-1 w-10 rounded-full bg-purple-200 mb-6 z-10 group-hover:w-20 transition-all duration-300"></div>
-                        <select name="pms_2" class="glass-input cursor-pointer text-center w-full z-10 font-bold text-slate-700 group-hover:border-purple-400 focus:ring-purple-500 transition-all">
-                            <option value="">-- TIADA / SILA PILIH --</option>
-                            <option value="2026 TAHUN 1/TINGKATAN 1">2026 TAHUN 1/TINGKATAN 1</option>
-                            <option value="2027 TAHUN 2/TINGKATAN 2">2027 TAHUN 2/TINGKATAN 2</option>
-                            <option value="2028 TAHUN 3/TINGKATAN 3">2028 TAHUN 3/TINGKATAN 3</option>
-                            <option value="2029 TAHUN 4/TINGKATAN 4">2029 TAHUN 4/TINGKATAN 4</option>
-                            <option value="2030 TAHUN 5/TINGKATAN 5">2030 TAHUN 5/TINGKATAN 5</option>
-                            <option value="2031 TAHUN 6">2031 TAHUN 6</option>
-                        </select>
-                    </div>
-                    
-                    <!-- NSK / FB -->
-                    <div class="relative glass-box p-8 flex flex-col justify-start items-center text-center group overflow-hidden transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_-10px_rgba(20,184,166,0.15)] hover:border-teal-300 hover:bg-white/80">
-                        <label class="form-label text-teal-700 text-xl font-black uppercase tracking-widest z-10 mb-2">NSK/FB</label>
-                        <div class="h-1 w-10 rounded-full bg-teal-200 mb-6 z-10 group-hover:w-20 transition-all duration-300"></div>
-                        <select name="nsk" class="glass-input cursor-pointer text-center w-full z-10 font-bold text-slate-700 group-hover:border-teal-400 focus:ring-teal-500 transition-all">
-                            <option value="">-- TIADA / SILA PILIH --</option>
-                            <option value="2026 TAHUN 1/TINGKATAN 1">2026 TAHUN 1/TINGKATAN 1</option>
-                            <option value="2027 TAHUN 2/TINGKATAN 2">2027 TAHUN 2/TINGKATAN 2</option>
-                            <option value="2028 TAHUN 3/TINGKATAN 3">2028 TAHUN 3/TINGKATAN 3</option>
-                            <option value="2029 TAHUN 4/TINGKATAN 4">2029 TAHUN 4/TINGKATAN 4</option>
-                            <option value="2030 TAHUN 5/TINGKATAN 5">2030 TAHUN 5/TINGKATAN 5</option>
-                            <option value="2031 TAHUN 6">2031 TAHUN 6</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Butang Submit -->
-                <div class="pt-12 flex justify-center md:justify-end">
-                    <button type="submit" class="relative inline-flex group items-center justify-center px-12 py-5 font-bold text-white transition-all duration-300 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 bg-[length:200%_auto] rounded-2xl hover:bg-right focus:outline-none focus:ring-4 focus:ring-indigo-500/50 shadow-[0_10px_20px_rgba(99,102,241,0.3)] hover:shadow-[0_15px_30px_rgba(99,102,241,0.5)] transform hover:-translate-y-1 active:scale-95 text-lg w-full md:w-auto tracking-widest">
-                        HANTAR MAKLUMAT
+        <form id="evaluation-form">
+            <!-- Maklumat Asas: Dropdown 1 = Subjek, Dropdown 2 = Nama Panel dalam Subjek tersebut -->
+            <div class="form-section">
+                <div class="section-header-row">
+                    <h2 class="section-title">MAKLUMAT PANEL PENILAI</h2>
+                    <button type="button" id="refreshBtn" class="btn-refresh" title="Muat semula senarai terkini dari Google Sheets">
+                        🔄 Muat Semula Senarai
                     </button>
                 </div>
-            </div>
-        </form>
-    </main>
 
-    <!-- Modal Notifikasi -->
-    <div id="msgModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex justify-center items-center z-50 transition-opacity duration-300 opacity-0">
-        <div class="bg-white/95 backdrop-blur-xl border border-slate-200 rounded-[2rem] shadow-[0_20px_50px_rgba(30,41,59,0.2)] p-8 max-w-sm w-full mx-4 text-center transform scale-95 transition-all duration-300 ease-out">
-            <div id="modalIcon" class="mb-4"></div>
-            <h3 id="modalTitle" class="text-2xl font-extrabold mb-2 tracking-tight"></h3>
-            <p id="modalMsg" class="text-slate-600 mb-8 font-medium leading-relaxed"></p>
-            <button onclick="closeModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-6 rounded-xl w-full transition-all transform active:scale-95 shadow-[0_5px_15px_rgba(79,70,229,0.3)]">
-                TUTUP
-            </button>
+                <!-- Dropdown Pertama: Mata Pelajaran (Subjek) -->
+                <div class="input-group">
+                    <label for="mataPelajaran">1. Mata Pelajaran (Subjek):</label>
+                    <div class="select-wrapper">
+                        <select id="mataPelajaran" name="mataPelajaran" class="glass-input" required>
+                            <option value="" disabled selected>Memuat turun senarai subjek...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dropdown Kedua: Nama Panel Penilai (ditapis mengikut subjek) -->
+                <div class="input-group">
+                    <label for="namaPanel">2. Nama Panel Penilai:</label>
+                    <div class="select-wrapper">
+                        <select id="namaPanel" name="namaPanel" class="glass-input" required disabled>
+                            <option value="" disabled selected>-- Sila Pilih Mata Pelajaran Dahulu --</option>
+                        </select>
+                    </div>
+                    <p id="panelHelperText" class="helper-text">
+                        Senarai nama panel akan dipaparkan secara automatik mengikut subjek yang dipilih.
+                    </p>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="section-title">BAHAGIAN A - PERIBADI</h2>
+                
+                <!-- Soalan A1 -->
+                <div class="question-block">
+                    <p class="question-text">1. PANEL PENILAI DAPAT MENGURUSKAN MASA DENGAN BAIK</p>
+                    <div class="rating-container">
+                        <label class="rating-option"><input type="radio" name="qA1" value="1" required><span class="rating-circle">1</span></label>
+                        <label class="rating-option"><input type="radio" name="qA1" value="2"><span class="rating-circle">2</span></label>
+                        <label class="rating-option"><input type="radio" name="qA1" value="3"><span class="rating-circle">3</span></label>
+                        <label class="rating-option"><input type="radio" name="qA1" value="4"><span class="rating-circle">4</span></label>
+                        <label class="rating-option"><input type="radio" name="qA1" value="5"><span class="rating-circle">5</span></label>
+                    </div>
+                    <div class="scale-labels"><span>Sangat Lemah</span><span>Sangat Baik</span></div>
+                </div>
+
+                <!-- Soalan A2 -->
+                <div class="question-block">
+                    <p class="question-text">2. PANEL PENILAI MEMPUNYAI KETERAMPILAN DIRI YANG BAIK</p>
+                    <div class="rating-container">
+                        <label class="rating-option"><input type="radio" name="qA2" value="1" required><span class="rating-circle">1</span></label>
+                        <label class="rating-option"><input type="radio" name="qA2" value="2"><span class="rating-circle">2</span></label>
+                        <label class="rating-option"><input type="radio" name="qA2" value="3"><span class="rating-circle">3</span></label>
+                        <label class="rating-option"><input type="radio" name="qA2" value="4"><span class="rating-circle">4</span></label>
+                        <label class="rating-option"><input type="radio" name="qA2" value="5"><span class="rating-circle">5</span></label>
+                    </div>
+                    <div class="scale-labels"><span>Sangat Lemah</span><span>Sangat Baik</span></div>
+                </div>
+
+                <!-- Soalan A3 -->
+                <div class="question-block">
+                    <p class="question-text">3. PANEL PENILAI BOLEH BERKONGSI IDEA DALAM KUMPULAN</p>
+                    <div class="rating-container">
+                        <label class="rating-option"><input type="radio" name="qA3" value="1" required><span class="rating-circle">1</span></label>
+                        <label class="rating-option"><input type="radio" name="qA3" value="2"><span class="rating-circle">2</span></label>
+                        <label class="rating-option"><input type="radio" name="qA3" value="3"><span class="rating-circle">3</span></label>
+                        <label class="rating-option"><input type="radio" name="qA3" value="4"><span class="rating-circle">4</span></label>
+                        <label class="rating-option"><input type="radio" name="qA3" value="5"><span class="rating-circle">5</span></label>
+                    </div>
+                    <div class="scale-labels"><span>Sangat Lemah</span><span>Sangat Baik</span></div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="section-title">BAHAGIAN B - KERJASAMA</h2>
+                
+                <!-- Soalan B1 -->
+                <div class="question-block">
+                    <p class="question-text">1. PANEL PENILAI MEMPUNYAI PELIBATAN YANG BAIK DALAM KUMPULAN</p>
+                    <div class="rating-container">
+                        <label class="rating-option"><input type="radio" name="qB1" value="1" required><span class="rating-circle">1</span></label>
+                        <label class="rating-option"><input type="radio" name="qB1" value="2"><span class="rating-circle">2</span></label>
+                        <label class="rating-option"><input type="radio" name="qB1" value="3"><span class="rating-circle">3</span></label>
+                        <label class="rating-option"><input type="radio" name="qB1" value="4"><span class="rating-circle">4</span></label>
+                        <label class="rating-option"><input type="radio" name="qB1" value="5"><span class="rating-circle">5</span></label>
+                    </div>
+                    <div class="scale-labels"><span>Sangat Lemah</span><span>Sangat Baik</span></div>
+                </div>
+
+                <!-- Soalan B2 -->
+                <div class="question-block">
+                    <p class="question-text">2. PANEL PENILAI MEMPUNYAI KEMAMPUAN MEMBERIKAN CADANGAN YANG BAIK DALAM KUMPULAN</p>
+                    <div class="rating-container">
+                        <label class="rating-option"><input type="radio" name="qB2" value="1" required><span class="rating-circle">1</span></label>
+                        <label class="rating-option"><input type="radio" name="qB2" value="2"><span class="rating-circle">2</span></label>
+                        <label class="rating-option"><input type="radio" name="qB2" value="3"><span class="rating-circle">3</span></label>
+                        <label class="rating-option"><input type="radio" name="qB2" value="4"><span class="rating-circle">4</span></label>
+                        <label class="rating-option"><input type="radio" name="qB2" value="5"><span class="rating-circle">5</span></label>
+                    </div>
+                    <div class="scale-labels"><span>Sangat Lemah</span><span>Sangat Baik</span></div>
+                </div>
+
+                <!-- Soalan B3 -->
+                <div class="question-block">
+                    <p class="question-text">3. PANEL PENILAI MAMPU MENERIMA PENDAPAT DAN IDEA DARIPADA AHLI KUMPULAN YANG LAIN</p>
+                    <div class="rating-container">
+                        <label class="rating-option"><input type="radio" name="qB3" value="1" required><span class="rating-circle">1</span></label>
+                        <label class="rating-option"><input type="radio" name="qB3" value="2"><span class="rating-circle">2</span></label>
+                        <label class="rating-option"><input type="radio" name="qB3" value="3"><span class="rating-circle">3</span></label>
+                        <label class="rating-option"><input type="radio" name="qB3" value="4"><span class="rating-circle">4</span></label>
+                        <label class="rating-option"><input type="radio" name="qB3" value="5"><span class="rating-circle">5</span></label>
+                    </div>
+                    <div class="scale-labels"><span>Sangat Lemah</span><span>Sangat Baik</span></div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="section-title">BAHAGIAN C - KEPIMPINAN</h2>
+                
+                <!-- Soalan C1 -->
+                <div class="question-block">
+                    <p class="question-text">1. PANEL PENILAI MEMPUNYAI MEMIMPIN / DIPIMPIN SEPANJANG BENGKEL</p>
+                    <div class="rating-container">
+                        <label class="rating-option"><input type="radio" name="qC1" value="1" required><span class="rating-circle">1</span></label>
+                        <label class="rating-option"><input type="radio" name="qC1" value="2"><span class="rating-circle">2</span></label>
+                        <label class="rating-option"><input type="radio" name="qC1" value="3"><span class="rating-circle">3</span></label>
+                        <label class="rating-option"><input type="radio" name="qC1" value="4"><span class="rating-circle">4</span></label>
+                        <label class="rating-option"><input type="radio" name="qC1" value="5"><span class="rating-circle">5</span></label>
+                    </div>
+                    <div class="scale-labels"><span>Sangat Lemah</span><span>Sangat Baik</span></div>
+                </div>
+
+                <!-- Soalan C2 -->
+                <div class="question-block">
+                    <p class="question-text">2. PANEL PENILAI MEMPUNYAI KEUPAYAAN MEMBUAT KEPUTUSAN</p>
+                    <div class="rating-container">
+                        <label class="rating-option"><input type="radio" name="qC2" value="1" required><span class="rating-circle">1</span></label>
+                        <label class="rating-option"><input type="radio" name="qC2" value="2"><span class="rating-circle">2</span></label>
+                        <label class="rating-option"><input type="radio" name="qC2" value="3"><span class="rating-circle">3</span></label>
+                        <label class="rating-option"><input type="radio" name="qC2" value="4"><span class="rating-circle">4</span></label>
+                        <label class="rating-option"><input type="radio" name="qC2" value="5"><span class="rating-circle">5</span></label>
+                    </div>
+                    <div class="scale-labels"><span>Sangat Lemah</span><span>Sangat Baik</span></div>
+                </div>
+
+                <!-- Soalan C3 -->
+                <div class="question-block">
+                    <p class="question-text">3. PANEL PENILAI MEMPUNYAI KEUPAYAAN MENGURUSKAN KONFLIK</p>
+                    <div class="rating-container">
+                        <label class="rating-option"><input type="radio" name="qC3" value="1" required><span class="rating-circle">1</span></label>
+                        <label class="rating-option"><input type="radio" name="qC3" value="2"><span class="rating-circle">2</span></label>
+                        <label class="rating-option"><input type="radio" name="qC3" value="3"><span class="rating-circle">3</span></label>
+                        <label class="rating-option"><input type="radio" name="qC3" value="4"><span class="rating-circle">4</span></label>
+                        <label class="rating-option"><input type="radio" name="qC3" value="5"><span class="rating-circle">5</span></label>
+                    </div>
+                    <div class="scale-labels"><span>Sangat Lemah</span><span>Sangat Baik</span></div>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <div class="score-display">
+                    Skor Semasa: <span id="total-score">0</span> / 45
+                </div>
+                <button type="submit" class="btn-submit" id="submitBtn">Hantar Penilaian</button>
+            </div>
+            
+            <!-- Loading Message Box -->
+            <div id="loading-msg" class="loading-modal">
+                ⏳ Sedang memproses... Sila tunggu sebentar.
+            </div>
+            
+            <!-- Error Message Box -->
+            <div id="error-msg" class="error-modal">
+                ❌ Ralat sistem. Sila periksa sambungan atau cuba sebentar lagi.
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Modal Popup Berjaya (Gaya Baharu) diletakkan di luar kontena utama -->
+    <div class="modal-overlay" id="successPopup">
+        <div class="modal-content">
+            <div class="modal-icon">✅</div>
+            <h3 class="modal-title">Berjaya!</h3>
+            <p class="modal-text">Borang penilaian telah dihantar dengan selamat.<br>Terima kasih atas kerjasama anda.</p>
+            <button type="button" class="btn-close-modal" onclick="closeSuccessPopup()">Tutup Borang</button>
         </div>
     </div>
 
     <script>
-        const senaraiMataPelajaran = {
-            "KP 2027 BRAILLE": [ "BAHASA MELAYU SK", "BAHASA INGGERIS SK", "MATEMATIK SK" ],
-            "KP 2027 SEKOLAH RENDAH": [ "BAHASA MELAYU TAHUN 1 (SK)", "MATEMATIK TAHUN 1", "BAHASA INGGERIS TAHUN 1" ],
-            "KP 2027 SEKOLAH MENENGAH": [ "BAHASA MELAYU TINGKATAN 1", "MATEMATIK TINGKATAN 1", "SAINS TINGKATAN 1" ],
-            "KP 2027 PENDIDIKAN KHAS": [ "PENDIDIKAN JASMANI TAHUN 1 (PK)", "MATEMATIK TAHUN 1 (PK)" ]
-        };
+        // URL Web App Apps Script untuk menghantar borang penilaian (POST)
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzIaF08rdLlqxVDS-ikKzb7iXufmnM4naeZLgciorWICAditj8fCTD_Mw9_P52hO772/exec';
 
-        const dropdownPenerbitan = document.getElementById('penerbitanSelect');
-        const dropdownMataPelajaran = document.getElementById('mataPelajaranSelect');
+        // URL Google Sheets CSV langsung bagi maklumat panel bakal penilai
+        // Kolum C (indeks 2) = Subjek / Mata Pelajaran
+        // Kolum I (indeks 8) = Nama Panel Penilai
+        const csvURL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQW7wCKSHCh8PY_DoeGYUbtOkZnz501idkoMHVkVEpNMh0XnGp6N9VYe_ZyFvPhdJl_vnak2cos0pDQ/pub?output=csv';
 
-        // Variables untuk Kamera Live
-        const btnModeUpload = document.getElementById('btnModeUpload');
-        const btnModeKamera = document.getElementById('btnModeKamera');
-        const areaUpload = document.getElementById('areaUpload');
-        const areaKamera = document.getElementById('areaKamera');
-        const kameraVideo = document.getElementById('kameraVideo');
-        const kameraCanvas = document.getElementById('kameraCanvas');
-        const kameraPreview = document.getElementById('kameraPreview');
-        const btnTangkap = document.getElementById('btnTangkap');
-        const btnSemula = document.getElementById('btnSemula');
-        const btnSahkanGambar = document.getElementById('btnSahkanGambar');
-        const kameraLoading = document.getElementById('kameraLoading');
-        
-        let streamKamera = null;
-        let capturedGambarBase64 = null;
-        let modSemasa = 'upload'; // 'upload' atau 'kamera'
+        const COL_SUBJEK_INDEX = 2; // Kolum C (A=0, B=1, C=2)
+        const COL_NAMA_INDEX = 8;   // Kolum I (A=0, ..., I=8)
 
-        // Logik Penukaran Mod Gambar
-        function tutupKamera() {
-            if (streamKamera) {
-                streamKamera.getTracks().forEach(track => track.stop());
-                streamKamera = null;
-            }
-        }
+        const subjekSelect = document.getElementById('mataPelajaran');
+        const namaSelect = document.getElementById('namaPanel');
+        const panelHelperText = document.getElementById('panelHelperText');
+        const refreshBtn = document.getElementById('refreshBtn');
 
-        function bukaKamera() {
-            kameraLoading.classList.remove('hidden');
-            kameraVideo.classList.remove('hidden');
-            kameraPreview.classList.add('hidden');
-            btnTangkap.classList.remove('hidden');
-            btnSemula.classList.add('hidden');
-            btnSahkanGambar.classList.add('hidden');
-            capturedGambarBase64 = null;
-            fileError.classList.add('hidden');
+        // Peta (Map) menyimpan senarai nama panel mengikut subjek: { "Subjek": Set(["Nama 1", "Nama 2"]) }
+        let subjectToPanelsMap = new Map();
 
-            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } })
-                .then(stream => {
-                    kameraLoading.classList.add('hidden');
-                    streamKamera = stream;
-                    kameraVideo.srcObject = stream;
-                })
-                .catch(err => {
-                    kameraLoading.classList.add('hidden');
-                    showModal('Kamera Ralat', 'Gagal mengakses kamera peranti anda. Sila pastikan anda memberikan kebenaran.', 'error');
-                });
-        }
+        /**
+         * Menghurai (parse) teks CSV dengan tepat termasuk sokongan koma dalam tanda petik,
+         * tanda petik berganda (""), dan baris baharu di dalam sel.
+         */
+        function parseCSV(csvText) {
+            const rows = [];
+            let currentRow = [];
+            let currentField = '';
+            let inQuotes = false;
 
-        btnModeUpload.addEventListener('click', () => {
-            modSemasa = 'upload';
-            btnModeUpload.className = "flex-1 py-2 px-4 bg-indigo-600 text-white font-bold rounded-xl shadow-md transition-colors border-2 border-indigo-600";
-            btnModeKamera.className = "flex-1 py-2 px-4 bg-white text-indigo-600 font-bold rounded-xl shadow-md transition-colors border-2 border-indigo-600";
-            areaUpload.classList.replace('hidden', 'block');
-            areaKamera.classList.replace('flex', 'hidden');
-            tutupKamera();
-        });
+            for (let i = 0; i < csvText.length; i++) {
+                const char = csvText[i];
+                const nextChar = csvText[i + 1];
 
-        btnModeKamera.addEventListener('click', () => {
-            modSemasa = 'kamera';
-            btnModeKamera.className = "flex-1 py-2 px-4 bg-indigo-600 text-white font-bold rounded-xl shadow-md transition-colors border-2 border-indigo-600";
-            btnModeUpload.className = "flex-1 py-2 px-4 bg-white text-indigo-600 font-bold rounded-xl shadow-md transition-colors border-2 border-indigo-600";
-            areaUpload.classList.replace('block', 'hidden');
-            areaKamera.classList.replace('hidden', 'flex');
-            bukaKamera();
-        });
-
-        // Fungsi Tangkap & Ambil Semula
-        btnTangkap.addEventListener('click', () => {
-            if (!streamKamera) return;
-            const context = kameraCanvas.getContext('2d');
-            
-            kameraCanvas.width = kameraVideo.videoWidth;
-            kameraCanvas.height = kameraVideo.videoHeight;
-            context.drawImage(kameraVideo, 0, 0, kameraCanvas.width, kameraCanvas.height);
-            
-            capturedGambarBase64 = kameraCanvas.toDataURL('image/jpeg', 0.85); // Kualiti 85% untuk jimat saiz
-            kameraPreview.src = capturedGambarBase64;
-            
-            kameraVideo.classList.add('hidden');
-            kameraPreview.classList.remove('hidden');
-            btnTangkap.classList.add('hidden');
-            btnSemula.classList.remove('hidden');
-            btnSahkanGambar.classList.remove('hidden');
-            
-            tutupKamera();
-            document.getElementById('sec-gambar').classList.remove('box-error');
-        });
-
-        btnSemula.addEventListener('click', bukaKamera);
-
-        // Fungsi Pengesahan Gambar Kamera
-        btnSahkanGambar.addEventListener('click', () => {
-            if(capturedGambarBase64) {
-                showModal('Gambar Disahkan', 'Gambar anda telah dikepilkan. Sila lengkapkan borang di bawah dan tekan butang "HANTAR MAKLUMAT" pada akhir borang untuk memuat naik semuanya ke dalam spreadsheet.', 'success');
-                document.getElementById('sec-gambar').classList.add('input-success');
-                document.getElementById('sec-gambar').classList.remove('border-indigo-500');
-                document.getElementById('sec-gambar').classList.add('border-emerald-500');
-            }
-        });
-
-        dropdownPenerbitan.addEventListener('change', function() {
-            const penerbitanTerpilih = this.value;
-            dropdownMataPelajaran.innerHTML = '<option value="">-- SILA PILIH --</option>';
-            dropdownMataPelajaran.classList.remove('input-success', 'input-error');
-            
-            if (penerbitanTerpilih && senaraiMataPelajaran[penerbitanTerpilih]) {
-                const dataSubjek = senaraiMataPelajaran[penerbitanTerpilih];
-                dataSubjek.forEach(subjek => {
-                    const option = document.createElement('option');
-                    option.value = subjek;
-                    option.textContent = subjek;
-                    dropdownMataPelajaran.appendChild(option);
-                });
-            } else {
-                const option = document.createElement('option');
-                option.value = "";
-                option.textContent = "-- SILA PILIH PENERBITAN DAHULU --";
-                dropdownMataPelajaran.appendChild(option);
-            }
-        });
-
-        const fileInput = document.getElementById('gambar');
-        const fileError = document.getElementById('fileError');
-
-        // Validasi dan Formating
-        const icInput = document.querySelector('input[name="ic"]');
-        if(icInput) {
-            icInput.addEventListener('input', function(e) {
-                let val = this.value.replace(/\D/g, ''); 
-                if (val.length > 12) val = val.slice(0, 12);
-                let formatted = val;
-                if (val.length > 6) formatted = val.slice(0, 6) + '-' + val.slice(6);
-                if (val.length > 8) formatted = formatted.slice(0, 9) + '-' + val.slice(8);
-                this.value = formatted;
-            });
-        }
-
-        const phoneInputs = document.querySelectorAll('input[name="tel_pej"], input[name="tel_bimbit"], input[name="tel_bimbit_waris"]');
-        phoneInputs.forEach(input => {
-            input.addEventListener('input', function(e) {
-                this.value = this.value.replace(/[^\d\-]/g, '');
-            });
-        });
-
-        document.querySelectorAll('.auto-uppercase').forEach(element => {
-            element.addEventListener('input', function() {
-                if (this.tagName.toLowerCase() === 'input') {
-                    let start = this.selectionStart;
-                    let end = this.selectionEnd;
-                    this.value = this.value.toUpperCase();
-                    this.setSelectionRange(start, end);
-                } else {
-                    this.value = this.value.toUpperCase();
-                }
-            });
-        });
-
-        document.querySelectorAll('.auto-lowercase').forEach(element => {
-            element.addEventListener('input', function() {
-                if (this.tagName.toLowerCase() === 'input') {
-                    let start = this.selectionStart;
-                    let end = this.selectionEnd;
-                    this.value = this.value.toLowerCase();
-                    this.setSelectionRange(start, end);
-                } else {
-                    this.value = this.value.toLowerCase();
-                }
-            });
-        });
-
-        const jawatanSelect = document.getElementById('jawatanSelect');
-        const lainContainer = document.getElementById('lainLainJawatanContainer');
-        const lainInput = document.getElementById('jawatanLainInput');
-        jawatanSelect.addEventListener('change', function() {
-            if (this.value === 'LAIN-LAIN') {
-                lainContainer.classList.remove('hidden');
-                lainInput.setAttribute('required', 'required');
-            } else {
-                lainContainer.classList.add('hidden');
-                lainInput.removeAttribute('required');
-                lainInput.value = ''; 
-                lainInput.classList.remove('input-success', 'input-error');
-            }
-        });
-
-        fileInput.addEventListener('change', function() {
-            fileError.classList.add('hidden');
-            this.classList.remove('input-success', 'input-error');
-            
-            const file = this.files[0];
-            if (file) {
-                if (file.size > 256000) {
-                    showModal('Ralat Saiz Fail!', 'Saiz fail melebihi 250KB. Sila kecilkan resolusi gambar anda.', 'error');
-                    this.value = ''; 
-                    fileError.querySelector('span').textContent = "Saiz fail terlalu besar (>250KB).";
-                    fileError.classList.remove('hidden');
-                    return;
-                }
-                const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-                if (!validTypes.includes(file.type)) {
-                    showModal('Ralat Format!', 'Hanya fail berformat PNG atau JPEG sahaja dibenarkan.', 'error');
-                    this.value = ''; 
-                    fileError.querySelector('span').textContent = "Format fail tidak disokong.";
-                    fileError.classList.remove('hidden');
-                    return;
-                }
-                this.classList.add('input-success');
-            }
-        });
-
-        function kemaskiniStatusInput(elemen) {
-            elemen.classList.remove('input-error');
-            
-            if (elemen.classList.contains('glass-input') || elemen.tagName === 'SELECT' || ['text', 'number', 'email'].includes(elemen.type)) {
-                if (elemen.value.trim() !== '' && elemen.checkValidity() && !elemen.disabled) {
-                    elemen.classList.add('input-success');
-                } else {
-                    elemen.classList.remove('input-success');
-                }
-            }
-        }
-
-        document.querySelectorAll('input, select').forEach(element => {
-            element.addEventListener('input', function() { kemaskiniStatusInput(this); });
-            element.addEventListener('change', function() { kemaskiniStatusInput(this); });
-            element.addEventListener('blur', function() { kemaskiniStatusInput(this); });
-        });
-
-        document.querySelectorAll('input[name="pengiktirafan"]').forEach(cb => {
-            cb.addEventListener('change', function() {
-                document.getElementById('sec-pengiktirafan').classList.remove('box-error');
-            });
-        });
-
-        const form = document.getElementById('mainForm');
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            document.querySelectorAll('.input-error, .box-error').forEach(el => {
-                el.classList.remove('input-error', 'box-error');
-            });
-
-            let isFormValid = true;
-            let firstErrorElement = null;
-
-            if (!this.checkValidity()) {
-                isFormValid = false;
-                const invalidElements = this.querySelectorAll(':invalid');
-                invalidElements.forEach((el) => {
-                    // Kecualikan input fail jika menggunakan mod kamera
-                    if (el.id === 'gambar' && modSemasa === 'kamera') return;
-                    
-                    if (el.offsetParent !== null && !el.disabled) {
-                        el.classList.add('input-error');
-                        if (!firstErrorElement) firstErrorElement = el; 
+                if (inQuotes) {
+                    if (char === '"' && nextChar === '"') {
+                        currentField += '"';
+                        i++; // Langkau tanda petik kedua
+                    } else if (char === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentField += char;
                     }
-                });
-            }
-
-            const hasUploadedFile = fileInput.files.length > 0;
-            const hasCapturedPhoto = capturedGambarBase64 !== null;
-            const secGambar = document.getElementById('sec-gambar');
-            
-            if (modSemasa === 'upload' && !hasUploadedFile) {
-                isFormValid = false;
-                secGambar.classList.add('box-error');
-                if (!firstErrorElement || secGambar.getBoundingClientRect().top < firstErrorElement.getBoundingClientRect().top) {
-                    firstErrorElement = secGambar;
-                }
-            } else if (modSemasa === 'kamera' && !hasCapturedPhoto) {
-                isFormValid = false;
-                secGambar.classList.add('box-error');
-                showModal('Gambar Diperlukan', 'Sila tangkap gambar terlebih dahulu jika menggunakan Mod Kamera Live.', 'warning');
-                if (!firstErrorElement || secGambar.getBoundingClientRect().top < firstErrorElement.getBoundingClientRect().top) {
-                    firstErrorElement = secGambar;
-                }
-            }
-
-            const pengiktirafanChecked = document.querySelectorAll('.req-pengiktirafan:checked').length > 0;
-            const secPengiktirafan = document.getElementById('sec-pengiktirafan');
-            
-            if (!pengiktirafanChecked) {
-                isFormValid = false;
-                secPengiktirafan.classList.add('box-error');
-                if (!firstErrorElement || secPengiktirafan.getBoundingClientRect().top < firstErrorElement.getBoundingClientRect().top) {
-                    firstErrorElement = secPengiktirafan;
+                } else {
+                    if (char === '"') {
+                        inQuotes = true;
+                    } else if (char === ',') {
+                        currentRow.push(currentField);
+                        currentField = '';
+                    } else if (char === '\r' && nextChar === '\n') {
+                        currentRow.push(currentField);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                        i++; // Langkau '\n'
+                    } else if (char === '\n' || char === '\r') {
+                        currentRow.push(currentField);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                    } else {
+                        currentField += char;
+                    }
                 }
             }
 
-            if (!isFormValid) {
-                if (firstErrorElement) {
-                    firstErrorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-                showModal('Borang Tidak Lengkap', 'Sila pastikan semua ruangan wajib (*) dan petak berwarna MERAH telah diisi dengan betul.', 'warning');
+            // Masukkan baris terakhir jika tidak kosong
+            if (currentField.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentField);
+                rows.push(currentRow);
+            }
+
+            return rows;
+        }
+
+        /**
+         * Menetapkan semula dropdown Nama Panel ke keadaan asal (menunggu pilihan subjek).
+         */
+        function resetNamaDropdown() {
+            namaSelect.innerHTML = '<option value="" disabled selected>-- Sila Pilih Mata Pelajaran Dahulu --</option>';
+            namaSelect.disabled = true;
+            panelHelperText.textContent = 'Senarai nama panel akan dipaparkan secara automatik mengikut subjek yang dipilih.';
+        }
+
+        /**
+         * Memuatkan senarai nama panel berdasarkan subjek yang dipilih.
+         */
+        function populateNamaBySubjek(selectedSubjek) {
+            namaSelect.innerHTML = '';
+
+            if (!selectedSubjek || !subjectToPanelsMap.has(selectedSubjek)) {
+                resetNamaDropdown();
                 return;
             }
 
-            const submitBtn = document.querySelector('button[type="submit"]');
-            const originalBtnHtml = submitBtn.innerHTML;
-            submitBtn.innerHTML = `MENGHANTAR...`;
-            submitBtn.disabled = true;
+            const panelNames = Array.from(subjectToPanelsMap.get(selectedSubjek))
+                .sort((a, b) => a.localeCompare(b, 'ms', { sensitivity: 'base' }));
 
-            const formData = new FormData(this);
-            const dataObj = {};
-            dataObj.formType = "maklumatPenilai"; 
-            
-            formData.forEach((value, key) => {
-                if (!dataObj[key]) dataObj[key] = value;
-                else dataObj[key] += `, ${value}`; 
+            if (panelNames.length === 0) {
+                namaSelect.innerHTML = '<option value="" disabled selected>Tiada rekod panel bagi subjek ini</option>';
+                namaSelect.disabled = true;
+                panelHelperText.textContent = 'Tiada panel penilai berdaftar di bawah subjek ini.';
+                return;
+            }
+
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            defaultOption.textContent = '-- Sila Pilih Nama Panel --';
+            namaSelect.appendChild(defaultOption);
+
+            panelNames.forEach(nama => {
+                const option = document.createElement('option');
+                option.value = nama;
+                option.textContent = nama;
+                namaSelect.appendChild(option);
             });
 
-            const sendToGoogle = (base64String = null) => {
-                if (base64String) dataObj.gambarBase64 = base64String;
+            namaSelect.disabled = false;
+            panelHelperText.textContent = `Menunjukkan ${panelNames.length} orang panel penilai bagi subjek "${selectedSubjek}".`;
+        }
 
-                fetch('https://script.google.com/macros/s/AKfycby6Ml33aKh1IICewTmOZyg3oG4Cmn9ri1rQ-6X1VOfCtsoQTWJzkhh3wpFwE8SY0ZuH/exec', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, 
-                    body: JSON.stringify(dataObj)
-                })
-                .then(response => response.json())
-                .then(result => {
-                    submitBtn.innerHTML = originalBtnHtml;
-                    submitBtn.disabled = false;
-                    if (result.result === 'success') {
-                        showModal('Penghantaran Berjaya!', 'Maklumat telah disimpan.', 'success');
-                        form.reset(); 
-                        document.querySelectorAll('.input-success').forEach(el => el.classList.remove('input-success'));
-                        if (modSemasa === 'kamera') bukaKamera(); // Reset kamera
-                    } else {
-                        showModal('Ralat', 'Gagal menyimpan.', 'error');
+        /**
+         * Mengambil data terkini terus daripada Google Sheets CSV.
+         * Menggunakan parameter masa (&_t=) supaya maklumat panel baharu yang baru diisi
+         * akan terus dikemas kini tanpa tersekat oleh cache pelayar.
+         */
+        async function loadPanelDataFromCSV() {
+            const previouslySelectedSubjek = subjekSelect.value;
+
+            subjekSelect.disabled = true;
+            namaSelect.disabled = true;
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = '⏳ Memuatkan...';
+
+            subjekSelect.innerHTML = '<option value="" disabled selected>Memuat turun senarai subjek...</option>';
+            namaSelect.innerHTML = '<option value="" disabled selected>Menunggu pilihan subjek...</option>';
+
+            try {
+                // Tambah cache-buster supaya data baharu sentiasa ditarik secara langsung
+                const liveCsvURL = `${csvURL}&_t=${Date.now()}`;
+                const response = await fetch(liveCsvURL, { cache: 'no-store' });
+
+                if (!response.ok) {
+                    throw new Error(`Ralat rangkaian (${response.status})`);
+                }
+
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+
+                subjectToPanelsMap = new Map();
+
+                // Mula dari indeks 1 untuk melangkau baris tajuk (header)
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i];
+                    if (!row || row.length <= Math.max(COL_SUBJEK_INDEX, COL_NAMA_INDEX)) {
+                        continue;
                     }
-                })
-                .catch(() => {
-                    submitBtn.innerHTML = originalBtnHtml;
-                    submitBtn.disabled = false;
-                    showModal('Ralat', 'Tiada sambungan internet.', 'error');
-                });
-            };
 
-            if (modSemasa === 'upload' && hasUploadedFile) {
-                const reader = new FileReader();
-                reader.onloadend = () => sendToGoogle(reader.result.split(',')[1]);
-                reader.readAsDataURL(fileInput.files[0]);
-            } else if (modSemasa === 'kamera' && hasCapturedPhoto) {
-                sendToGoogle(capturedGambarBase64.split(',')[1]);
+                    const subjek = (row[COL_SUBJEK_INDEX] || '').trim();
+                    const nama = (row[COL_NAMA_INDEX] || '').trim();
+
+                    // Hanya rekod baris yang mempunyai kedua-dua subjek dan nama panel
+                    if (subjek && nama) {
+                        if (!subjectToPanelsMap.has(subjek)) {
+                            subjectToPanelsMap.set(subjek, new Set());
+                        }
+                        subjectToPanelsMap.get(subjek).add(nama);
+                    }
+                }
+
+                const sortedSubjek = Array.from(subjectToPanelsMap.keys())
+                    .sort((a, b) => a.localeCompare(b, 'ms', { sensitivity: 'base' }));
+
+                subjekSelect.innerHTML = '';
+
+                if (sortedSubjek.length === 0) {
+                    subjekSelect.innerHTML = '<option value="" disabled selected>Tiada rekod subjek dijumpai</option>';
+                    subjekSelect.disabled = true;
+                    resetNamaDropdown();
+                } else {
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '';
+                    defaultOption.disabled = true;
+                    defaultOption.selected = true;
+                    defaultOption.textContent = '-- Sila Pilih Mata Pelajaran --';
+                    subjekSelect.appendChild(defaultOption);
+
+                    sortedSubjek.forEach(subjek => {
+                        const option = document.createElement('option');
+                        option.value = subjek;
+                        option.textContent = subjek;
+                        subjekSelect.appendChild(option);
+                    });
+
+                    subjekSelect.disabled = false;
+
+                    // Jika pengguna menekan muat semula selepas memilih subjek, kekalkan pilihan subjek tersebut
+                    if (previouslySelectedSubjek && subjectToPanelsMap.has(previouslySelectedSubjek)) {
+                        subjekSelect.value = previouslySelectedSubjek;
+                        populateNamaBySubjek(previouslySelectedSubjek);
+                    } else {
+                        resetNamaDropdown();
+                    }
+                }
+            } catch (error) {
+                console.error('Ralat mengambil data CSV:', error);
+                subjekSelect.innerHTML = '<option value="" disabled selected>Gagal memuat turun senarai subjek</option>';
+                namaSelect.innerHTML = '<option value="" disabled selected>Gagal memuat turun senarai panel</option>';
+                panelHelperText.textContent = 'Sila pastikan sambungan internet aktif dan klik "Muat Semula Senarai".';
+            } finally {
+                refreshBtn.disabled = false;
+                refreshBtn.textContent = '🔄 Muat Semula Senarai';
             }
+        }
+
+        // Apabila pilihan subjek berubah, tapis senarai nama panel secara automatik
+        subjekSelect.addEventListener('change', function () {
+            populateNamaBySubjek(this.value);
         });
 
-        const modal = document.getElementById('msgModal');
-        const modalTitle = document.getElementById('modalTitle');
-        const modalMsg = document.getElementById('modalMsg');
-        const modalIcon = document.getElementById('modalIcon');
+        // Butang muat semula manual untuk menarik nama panel yang baru mendaftar
+        refreshBtn.addEventListener('click', loadPanelDataFromCSV);
 
-        function showModal(title, message, type) {
-            modalTitle.textContent = title;
-            modalMsg.textContent = message;
-            
-            if (type === 'error') {
-                modalTitle.className = 'text-2xl font-extrabold mb-2 text-red-600 tracking-tight';
-                modalIcon.innerHTML = `<div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100"><svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>`;
-            } else if (type === 'success') {
-                modalTitle.className = 'text-2xl font-extrabold mb-2 text-emerald-600 tracking-tight';
-                modalIcon.innerHTML = `<div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-emerald-100"><svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></div>`;
-            } else {
-                modalTitle.className = 'text-2xl font-extrabold mb-2 text-amber-500 tracking-tight';
-                modalIcon.innerHTML = `<div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-amber-100"><svg class="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg></div>`;
-            }
+        // Muat turun data sebaik sahaja halaman dibuka
+        window.addEventListener('DOMContentLoaded', loadPanelDataFromCSV);
 
-            modal.classList.remove('hidden');
-            requestAnimationFrame(() => {
-                modal.classList.remove('opacity-0');
-                modal.children[0].classList.remove('scale-95');
-                modal.children[0].classList.add('scale-100');
+        // --- Pengiraan Skor Semasa ---
+        const allRadios = document.querySelectorAll('input[type="radio"]');
+        const scoreDisplay = document.getElementById('total-score');
+
+        function calculateScore() {
+            let total = 0;
+            allRadios.forEach(radio => {
+                if (radio.checked) {
+                    total += parseInt(radio.value, 10);
+                }
             });
-        }
-
-        function closeModal() {
-            modal.classList.add('opacity-0');
-            modal.children[0].classList.remove('scale-100');
-            modal.children[0].classList.add('scale-95');
-            setTimeout(() => { modal.classList.add('hidden'); }, 300);
-        }
-
-        document.getElementById('chkLainPengiktirafan').addEventListener('change', function() {
-            if (this.checked) {
-                document.getElementById('lainLainPengiktirafanContainer').classList.remove('hidden');
-                document.getElementById('pengiktirafanLainInput').setAttribute('required', 'required');
+            scoreDisplay.textContent = total;
+            
+            // Tukar warna teks berdasarkan markah
+            if (total < 20) {
+                scoreDisplay.style.color = "#ff6b6b"; 
+            } else if (total < 35) {
+                scoreDisplay.style.color = "#feca57"; 
             } else {
-                document.getElementById('lainLainPengiktirafanContainer').classList.add('hidden');
-                document.getElementById('pengiktirafanLainInput').removeAttribute('required');
+                scoreDisplay.style.color = "var(--accent-color)"; 
             }
+        }
+
+        allRadios.forEach(radio => {
+            radio.addEventListener('change', calculateScore);
         });
 
-        document.getElementById('bengkelSelect').addEventListener('change', function() {
-            if (this.value === 'YA') document.getElementById('bengkelTahunContainer').classList.remove('hidden');
-            else document.getElementById('bengkelTahunContainer').classList.add('hidden');
-        });
+        // --- Penghantaran Borang & Kawalan Popup ---
+        const form = document.getElementById('evaluation-form');
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingMsg = document.getElementById('loading-msg');
+        const errorMsg = document.getElementById('error-msg');
 
-        document.getElementById('penulisanSelect').addEventListener('change', function() {
-            if (this.value === 'YA') document.getElementById('penulisanJudulContainer').classList.remove('hidden');
-            else document.getElementById('penulisanJudulContainer').classList.add('hidden');
+        function openSuccessPopup() {
+            const popup = document.getElementById('successPopup');
+            popup.classList.add('active');
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        function closeSuccessPopup() {
+            const popup = document.getElementById('successPopup');
+            popup.classList.remove('active');
+            document.body.style.overflow = 'auto'; 
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            
+            const formData = new FormData(form);
+            const dataObj = Object.fromEntries(formData.entries());
+            dataObj.totalScore = document.getElementById('total-score').textContent; 
+            
+            // Pengesahan jenis borang agar tersimpan di helaian (sheet) yang betul
+            dataObj.formType = "penilaianPanel"; 
+
+            // Urus antaramuka
+            loadingMsg.style.display = 'block';
+            errorMsg.style.display = 'none';
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.5';
+
+            fetch(scriptURL, {
+                method: 'POST',
+                body: JSON.stringify(dataObj)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.result === "success") {
+                    loadingMsg.style.display = 'none';
+                    
+                    // Kosongkan borang, reset dropdown nama panel dan markah
+                    form.reset();
+                    resetNamaDropdown();
+                    calculateScore(); 
+                    
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+
+                    // Panggil popup berjaya
+                    openSuccessPopup();
+                } else {
+                    throw new Error("Gagal menyimpan");
+                }
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                loadingMsg.style.display = 'none';
+                errorMsg.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                
+                setTimeout(() => { errorMsg.style.display = 'none'; }, 5000);
+            });
         });
     </script>
 </body>
