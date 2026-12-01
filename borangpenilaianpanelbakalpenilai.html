@@ -85,6 +85,15 @@
             border: 1px solid rgba(255,255,255,0.1);
         }
 
+        .section-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
         .section-title {
             font-size: 20px;
             font-weight: 600;
@@ -95,8 +104,43 @@
             display: inline-block;
         }
 
+        .section-header-row .section-title {
+            margin-bottom: 0;
+        }
+
+        .btn-refresh {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-refresh:hover {
+            background: rgba(255, 255, 255, 0.28);
+            border-color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+
+        .btn-refresh:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
         .input-group {
             margin-bottom: 20px;
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
         }
 
         .input-group label {
@@ -107,9 +151,24 @@
             text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
         }
 
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '▼';
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
         .glass-input {
             width: 100%;
-            padding: 12px 20px;
+            padding: 12px 44px 12px 20px;
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid var(--glass-border);
             border-radius: var(--border-radius-sm);
@@ -118,18 +177,31 @@
             outline: none;
             transition: all 0.3s ease;
             appearance: none;
+            -webkit-appearance: none;
             cursor: pointer;
         }
 
-        .glass-input:focus, .glass-input:hover {
+        .glass-input:focus, .glass-input:hover:not(:disabled) {
             background: rgba(255, 255, 255, 0.2);
             border-color: var(--accent-color);
             box-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
         }
 
+        .glass-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: rgba(0, 0, 0, 0.15);
+        }
+
         .glass-input option {
             background-color: #2c3e50;
             color: #fff;
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.78);
+            margin-top: 6px;
         }
 
         .question-block {
@@ -389,22 +461,36 @@
         <h1 class="header-title">BORANG PENILAIAN PANEL BUKU TEKS</h1>
 
         <form id="evaluation-form">
-            <!-- Maklumat Asas -->
+            <!-- Maklumat Asas: Dropdown 1 = Subjek, Dropdown 2 = Nama Panel dalam Subjek tersebut -->
             <div class="form-section">
-                <div class="input-group">
-                    <label for="namaPanel">Nama Panel Penilai:</label>
-                    <select id="namaPanel" name="namaPanel" class="glass-input" required>
-                        <option value="" disabled selected>-- Sila Pilih Nama --</option>
-                        <!-- Pilihan akan dimuatkan melalui JavaScript -->
-                    </select>
+                <div class="section-header-row">
+                    <h2 class="section-title">MAKLUMAT PANEL PENILAI</h2>
+                    <button type="button" id="refreshBtn" class="btn-refresh" title="Muat semula senarai terkini dari Google Sheets">
+                        🔄 Muat Semula Senarai
+                    </button>
                 </div>
-                
+
+                <!-- Dropdown Pertama: Mata Pelajaran (Subjek) -->
                 <div class="input-group">
-                    <label for="mataPelajaran">Mata Pelajaran:</label>
-                    <select id="mataPelajaran" name="mataPelajaran" class="glass-input" required>
-                        <option value="" disabled selected>-- Sila Pilih Mata Pelajaran --</option>
-                        <!-- Pilihan akan dimuatkan melalui JavaScript -->
-                    </select>
+                    <label for="mataPelajaran">1. Mata Pelajaran (Subjek):</label>
+                    <div class="select-wrapper">
+                        <select id="mataPelajaran" name="mataPelajaran" class="glass-input" required>
+                            <option value="" disabled selected>Memuat turun senarai subjek...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dropdown Kedua: Nama Panel Penilai (ditapis mengikut subjek) -->
+                <div class="input-group">
+                    <label for="namaPanel">2. Nama Panel Penilai:</label>
+                    <div class="select-wrapper">
+                        <select id="namaPanel" name="namaPanel" class="glass-input" required disabled>
+                            <option value="" disabled selected>-- Sila Pilih Mata Pelajaran Dahulu --</option>
+                        </select>
+                    </div>
+                    <p id="panelHelperText" class="helper-text">
+                        Senarai nama panel akan dipaparkan secara automatik mengikut subjek yang dipilih.
+                    </p>
                 </div>
             </div>
 
@@ -568,64 +654,234 @@
     </div>
 
     <script>
-        // MASUKKAN URL WEB APP ANDA DI BAWAH (Mesti sama dengan URL Borang 1)
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbzIaF08rdLlqxVDS-ikKzb7iXufmnM4naeZLgciorWICAditj8fCTD_Mw9_P52hO772/exec'; 
+        // URL Web App Apps Script untuk menghantar borang penilaian (POST)
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzIaF08rdLlqxVDS-ikKzb7iXufmnM4naeZLgciorWICAditj8fCTD_Mw9_P52hO772/exec';
 
-        // Populate dropdowns apabila halaman dimuatkan
-        window.onload = function() {
-            const namaSelect = document.getElementById('namaPanel');
-            const subjekSelect = document.getElementById('mataPelajaran');
+        // URL Google Sheets CSV langsung bagi maklumat panel bakal penilai
+        // Kolum C (indeks 2) = Subjek / Mata Pelajaran
+        // Kolum I (indeks 8) = Nama Panel Penilai
+        const csvURL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQW7wCKSHCh8PY_DoeGYUbtOkZnz501idkoMHVkVEpNMh0XnGp6N9VYe_ZyFvPhdJl_vnak2cos0pDQ/pub?output=csv';
 
-            // Tambah state loading pada dropdown
-            namaSelect.innerHTML = '<option value="" disabled selected>Memuat turun senarai...</option>';
-            subjekSelect.innerHTML = '<option value="" disabled selected>Memuat turun senarai...</option>';
+        const COL_SUBJEK_INDEX = 2; // Kolum C (A=0, B=1, C=2)
+        const COL_NAMA_INDEX = 8;   // Kolum I (A=0, ..., I=8)
 
-            // URL dengan parameter untuk memberitahu Apps Script menarik data
-            const fetchURL = scriptURL + "?action=getPanelData";
-            
-            fetch(fetchURL)
-            .then(response => {
-                if (!response.ok) throw new Error('Network error');
-                return response.json();
-            })
-            .then(data => {
-                if(data.status === 'success') {
-                    // Kosongkan dan masukkan data baharu
-                    namaSelect.innerHTML = '<option value="" disabled selected>-- Sila Pilih Nama Panel --</option>';
-                    subjekSelect.innerHTML = '<option value="" disabled selected>-- Sila Pilih Mata Pelajaran --</option>';
+        const subjekSelect = document.getElementById('mataPelajaran');
+        const namaSelect = document.getElementById('namaPanel');
+        const panelHelperText = document.getElementById('panelHelperText');
+        const refreshBtn = document.getElementById('refreshBtn');
 
-                    if(data.nama.length === 0) {
-                        namaSelect.innerHTML = '<option value="" disabled>Tiada rekod panel dijumpai</option>';
+        // Peta (Map) menyimpan senarai nama panel mengikut subjek: { "Subjek": Set(["Nama 1", "Nama 2"]) }
+        let subjectToPanelsMap = new Map();
+
+        /**
+         * Menghurai (parse) teks CSV dengan tepat termasuk sokongan koma dalam tanda petik,
+         * tanda petik berganda (""), dan baris baharu di dalam sel.
+         */
+        function parseCSV(csvText) {
+            const rows = [];
+            let currentRow = [];
+            let currentField = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < csvText.length; i++) {
+                const char = csvText[i];
+                const nextChar = csvText[i + 1];
+
+                if (inQuotes) {
+                    if (char === '"' && nextChar === '"') {
+                        currentField += '"';
+                        i++; // Langkau tanda petik kedua
+                    } else if (char === '"') {
+                        inQuotes = false;
                     } else {
-                        data.nama.forEach(nama => {
-                            let option = document.createElement('option');
-                            option.value = nama;
-                            option.textContent = nama;
-                            namaSelect.appendChild(option);
-                        });
-                    }
-
-                    if(data.subjek.length === 0) {
-                        subjekSelect.innerHTML = '<option value="" disabled>Tiada rekod subjek dijumpai</option>';
-                    } else {
-                        data.subjek.forEach(subjek => {
-                            let option = document.createElement('option');
-                            option.value = subjek;
-                            option.textContent = subjek;
-                            subjekSelect.appendChild(option);
-                        });
+                        currentField += char;
                     }
                 } else {
-                    throw new Error(data.message || 'Ralat dari server');
+                    if (char === '"') {
+                        inQuotes = true;
+                    } else if (char === ',') {
+                        currentRow.push(currentField);
+                        currentField = '';
+                    } else if (char === '\r' && nextChar === '\n') {
+                        currentRow.push(currentField);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                        i++; // Langkau '\n'
+                    } else if (char === '\n' || char === '\r') {
+                        currentRow.push(currentField);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                    } else {
+                        currentField += char;
+                    }
                 }
-            })
-            .catch(error => {
-                console.error('Ralat mengambil data:', error);
-                namaSelect.innerHTML = '<option value="" disabled selected>Gagal memuat turun data</option>';
-                subjekSelect.innerHTML = '<option value="" disabled selected>Gagal memuat turun data</option>';
-            });
-        };
+            }
 
+            // Masukkan baris terakhir jika tidak kosong
+            if (currentField.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentField);
+                rows.push(currentRow);
+            }
+
+            return rows;
+        }
+
+        /**
+         * Menetapkan semula dropdown Nama Panel ke keadaan asal (menunggu pilihan subjek).
+         */
+        function resetNamaDropdown() {
+            namaSelect.innerHTML = '<option value="" disabled selected>-- Sila Pilih Mata Pelajaran Dahulu --</option>';
+            namaSelect.disabled = true;
+            panelHelperText.textContent = 'Senarai nama panel akan dipaparkan secara automatik mengikut subjek yang dipilih.';
+        }
+
+        /**
+         * Memuatkan senarai nama panel berdasarkan subjek yang dipilih.
+         */
+        function populateNamaBySubjek(selectedSubjek) {
+            namaSelect.innerHTML = '';
+
+            if (!selectedSubjek || !subjectToPanelsMap.has(selectedSubjek)) {
+                resetNamaDropdown();
+                return;
+            }
+
+            const panelNames = Array.from(subjectToPanelsMap.get(selectedSubjek))
+                .sort((a, b) => a.localeCompare(b, 'ms', { sensitivity: 'base' }));
+
+            if (panelNames.length === 0) {
+                namaSelect.innerHTML = '<option value="" disabled selected>Tiada rekod panel bagi subjek ini</option>';
+                namaSelect.disabled = true;
+                panelHelperText.textContent = 'Tiada panel penilai berdaftar di bawah subjek ini.';
+                return;
+            }
+
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            defaultOption.textContent = '-- Sila Pilih Nama Panel --';
+            namaSelect.appendChild(defaultOption);
+
+            panelNames.forEach(nama => {
+                const option = document.createElement('option');
+                option.value = nama;
+                option.textContent = nama;
+                namaSelect.appendChild(option);
+            });
+
+            namaSelect.disabled = false;
+            panelHelperText.textContent = `Menunjukkan ${panelNames.length} orang panel penilai bagi subjek "${selectedSubjek}".`;
+        }
+
+        /**
+         * Mengambil data terkini terus daripada Google Sheets CSV.
+         * Menggunakan parameter masa (&_t=) supaya maklumat panel baharu yang baru diisi
+         * akan terus dikemas kini tanpa tersekat oleh cache pelayar.
+         */
+        async function loadPanelDataFromCSV() {
+            const previouslySelectedSubjek = subjekSelect.value;
+
+            subjekSelect.disabled = true;
+            namaSelect.disabled = true;
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = '⏳ Memuatkan...';
+
+            subjekSelect.innerHTML = '<option value="" disabled selected>Memuat turun senarai subjek...</option>';
+            namaSelect.innerHTML = '<option value="" disabled selected>Menunggu pilihan subjek...</option>';
+
+            try {
+                // Tambah cache-buster supaya data baharu sentiasa ditarik secara langsung
+                const liveCsvURL = `${csvURL}&_t=${Date.now()}`;
+                const response = await fetch(liveCsvURL, { cache: 'no-store' });
+
+                if (!response.ok) {
+                    throw new Error(`Ralat rangkaian (${response.status})`);
+                }
+
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+
+                subjectToPanelsMap = new Map();
+
+                // Mula dari indeks 1 untuk melangkau baris tajuk (header)
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i];
+                    if (!row || row.length <= Math.max(COL_SUBJEK_INDEX, COL_NAMA_INDEX)) {
+                        continue;
+                    }
+
+                    const subjek = (row[COL_SUBJEK_INDEX] || '').trim();
+                    const nama = (row[COL_NAMA_INDEX] || '').trim();
+
+                    // Hanya rekod baris yang mempunyai kedua-dua subjek dan nama panel
+                    if (subjek && nama) {
+                        if (!subjectToPanelsMap.has(subjek)) {
+                            subjectToPanelsMap.set(subjek, new Set());
+                        }
+                        subjectToPanelsMap.get(subjek).add(nama);
+                    }
+                }
+
+                const sortedSubjek = Array.from(subjectToPanelsMap.keys())
+                    .sort((a, b) => a.localeCompare(b, 'ms', { sensitivity: 'base' }));
+
+                subjekSelect.innerHTML = '';
+
+                if (sortedSubjek.length === 0) {
+                    subjekSelect.innerHTML = '<option value="" disabled selected>Tiada rekod subjek dijumpai</option>';
+                    subjekSelect.disabled = true;
+                    resetNamaDropdown();
+                } else {
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '';
+                    defaultOption.disabled = true;
+                    defaultOption.selected = true;
+                    defaultOption.textContent = '-- Sila Pilih Mata Pelajaran --';
+                    subjekSelect.appendChild(defaultOption);
+
+                    sortedSubjek.forEach(subjek => {
+                        const option = document.createElement('option');
+                        option.value = subjek;
+                        option.textContent = subjek;
+                        subjekSelect.appendChild(option);
+                    });
+
+                    subjekSelect.disabled = false;
+
+                    // Jika pengguna menekan muat semula selepas memilih subjek, kekalkan pilihan subjek tersebut
+                    if (previouslySelectedSubjek && subjectToPanelsMap.has(previouslySelectedSubjek)) {
+                        subjekSelect.value = previouslySelectedSubjek;
+                        populateNamaBySubjek(previouslySelectedSubjek);
+                    } else {
+                        resetNamaDropdown();
+                    }
+                }
+            } catch (error) {
+                console.error('Ralat mengambil data CSV:', error);
+                subjekSelect.innerHTML = '<option value="" disabled selected>Gagal memuat turun senarai subjek</option>';
+                namaSelect.innerHTML = '<option value="" disabled selected>Gagal memuat turun senarai panel</option>';
+                panelHelperText.textContent = 'Sila pastikan sambungan internet aktif dan klik "Muat Semula Senarai".';
+            } finally {
+                refreshBtn.disabled = false;
+                refreshBtn.textContent = '🔄 Muat Semula Senarai';
+            }
+        }
+
+        // Apabila pilihan subjek berubah, tapis senarai nama panel secara automatik
+        subjekSelect.addEventListener('change', function () {
+            populateNamaBySubjek(this.value);
+        });
+
+        // Butang muat semula manual untuk menarik nama panel yang baru mendaftar
+        refreshBtn.addEventListener('click', loadPanelDataFromCSV);
+
+        // Muat turun data sebaik sahaja halaman dibuka
+        window.addEventListener('DOMContentLoaded', loadPanelDataFromCSV);
+
+        // --- Pengiraan Skor Semasa ---
         const allRadios = document.querySelectorAll('input[type="radio"]');
         const scoreDisplay = document.getElementById('total-score');
 
@@ -633,13 +889,13 @@
             let total = 0;
             allRadios.forEach(radio => {
                 if (radio.checked) {
-                    total += parseInt(radio.value);
+                    total += parseInt(radio.value, 10);
                 }
             });
             scoreDisplay.textContent = total;
             
             // Tukar warna teks berdasarkan markah
-            if(total < 20) {
+            if (total < 20) {
                 scoreDisplay.style.color = "#ff6b6b"; 
             } else if (total < 35) {
                 scoreDisplay.style.color = "#feca57"; 
@@ -652,26 +908,22 @@
             radio.addEventListener('change', calculateScore);
         });
 
+        // --- Penghantaran Borang & Kawalan Popup ---
         const form = document.getElementById('evaluation-form');
         const submitBtn = document.getElementById('submitBtn');
         const loadingMsg = document.getElementById('loading-msg');
         const errorMsg = document.getElementById('error-msg');
 
-        // Fungsi kawalan popup
         function openSuccessPopup() {
             const popup = document.getElementById('successPopup');
             popup.classList.add('active');
-            // Halang skrin background dari ter-scroll semasa popup aktif (elak stuck)
             document.body.style.overflow = 'hidden'; 
         }
 
         function closeSuccessPopup() {
             const popup = document.getElementById('successPopup');
             popup.classList.remove('active');
-            // Kembalikan kebolehan tatal (scroll) seperti biasa!
             document.body.style.overflow = 'auto'; 
-            
-            // Pilihan: Tatal skrin kembali ke bahagian atas
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -697,17 +949,18 @@
             })
             .then(response => response.json())
             .then(result => {
-                if(result.result === "success") {
+                if (result.result === "success") {
                     loadingMsg.style.display = 'none';
                     
-                    // Kosongkan form dan reset markah
+                    // Kosongkan borang, reset dropdown nama panel dan markah
                     form.reset();
+                    resetNamaDropdown();
                     calculateScore(); 
                     
                     submitBtn.disabled = false;
                     submitBtn.style.opacity = '1';
 
-                    // Panggil popup menarik
+                    // Panggil popup berjaya
                     openSuccessPopup();
                 } else {
                     throw new Error("Gagal menyimpan");
